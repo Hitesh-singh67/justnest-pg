@@ -20,7 +20,21 @@ env:
   - variable: AUTH_SECRET
     secret: AUTH_SECRET
   - variable: NEXT_PUBLIC_APP_URL
-    value: "https://justnest-web--your-project.us-central1.hosted.app"
+    value: "https://justnest-web--justnest-d4845.us-central1.hosted.app"
+  - variable: NEXT_PUBLIC_FIREBASE_API_KEY
+    value: "AIzaSyAxtoRSGslSdt9cEJc8UfjOJjYhdOGiA8k"
+  - variable: NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN
+    value: "justnest-d4845.firebaseapp.com"
+  - variable: NEXT_PUBLIC_FIREBASE_PROJECT_ID
+    value: "justnest-d4845"
+  - variable: NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET
+    value: "justnest-d4845.firebasestorage.app"
+  - variable: NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID
+    value: "228061765244"
+  - variable: NEXT_PUBLIC_FIREBASE_APP_ID
+    value: "1:228061765244:web:db9e9a2e52cee607ee33f9"
+  - variable: NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID
+    value: "G-M01ZW2K910"
   - variable: GOOGLE_CLIENT_ID
     secret: GOOGLE_CLIENT_ID
   - variable: GOOGLE_CLIENT_SECRET
