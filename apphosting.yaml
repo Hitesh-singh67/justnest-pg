@@ -1,0 +1,35 @@
+# Firebase App Hosting configuration for JustNest (Next.js SSR + API Routes)
+# Docs: https://firebase.google.com/docs/app-hosting/configure
+
+runConfig:
+  cpu: 1
+  memoryMiB: 512
+  minInstances: 0
+  maxInstances: 4
+  concurrency: 80
+
+env:
+  - variable: REQUIRE_POSTGRES
+    value: "true"
+  - variable: ALLOW_OTP_PREVIEW
+    value: "false"
+  - variable: ALLOW_LOCAL_GOOGLE_PREVIEW
+    value: "false"
+  - variable: DATABASE_URL
+    secret: DATABASE_URL
+  - variable: AUTH_SECRET
+    secret: AUTH_SECRET
+  - variable: NEXT_PUBLIC_APP_URL
+    value: "https://justnest-web--your-project.us-central1.hosted.app"
+  - variable: GOOGLE_CLIENT_ID
+    secret: GOOGLE_CLIENT_ID
+  - variable: GOOGLE_CLIENT_SECRET
+    secret: GOOGLE_CLIENT_SECRET
+  - variable: SMTP_HOST
+    value: "smtp.gmail.com"
+  - variable: SMTP_PORT
+    value: "465"
+  - variable: SMTP_USER
+    secret: SMTP_USER
+  - variable: SMTP_PASS
+    secret: SMTP_PASS

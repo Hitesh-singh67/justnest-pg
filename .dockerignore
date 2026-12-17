@@ -1,0 +1,9 @@
+node_modules
+.next
+.git
+.env
+/data
+/public/uploads
+python-service/.venv
+python-service/__pycache__
+python-service/.pytest_cache

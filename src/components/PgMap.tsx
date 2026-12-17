@@ -1,0 +1,227 @@
+"use client";
+
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
+import { Compass, ExternalLink, MapPin, ShieldCheck } from "lucide-react";
+import type { PgListingDTO } from "@/lib/types";
+
+declare global {
+  interface Window {
+    google?: any;
+    L?: any;
+  }
+}
+
+export function PgMap({
+  pgs,
+  activePgId,
+  onSelectPg,
+  heightClass = "h-[520px]",
+}: {
+  pgs: PgListingDTO[];
+  activePgId?: string | null;
+  onSelectPg?: (id: string) => void;
+  heightClass?: string;
+}) {
+  const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY?.trim();
+  const mapContainerRef = useRef<HTMLDivElement | null>(null);
+  const leafletMapRef = useRef<any>(null);
+  const [mapsLoaded, setMapsLoaded] = useState(false);
+  const [leafletLoaded, setLeafletLoaded] = useState(false);
+  const [selectedPg, setSelectedPg] = useState<PgListingDTO | null>(null);
+
+  const focusedPg = useMemo(
+    () => pgs.find((p) => p.id === activePgId) || selectedPg || pgs[0] || null,
+    [pgs, activePgId, selectedPg]
+  );
+
+  // Load Google Maps JS API if configured
+  useEffect(() => {
+    if (!apiKey || typeof window === "undefined") return;
+    if (window.google?.maps) {
+      setMapsLoaded(true);
+      return;
+    }
+    const existing = document.getElementById("google-maps-js");
+    if (existing) {
+      existing.addEventListener("load", () => setMapsLoaded(true));
+      return;
+    }
+    const script = document.createElement("script");
+    script.id = "google-maps-js";
+    script.src = `https://maps.googleapis.com/maps/api/js?key=${apiKey}`;
+    script.async = true;
+    script.onload = () => setMapsLoaded(true);
+    document.head.appendChild(script);
+  }, [apiKey]);
+
+  // Render Google Map when Google Maps API key is present
+  useEffect(() => {
+    if (!apiKey || !mapsLoaded || !mapContainerRef.current || !window.google?.maps) return;
+    const center = focusedPg
+      ? { lat: focusedPg.latitude, lng: focusedPg.longitude }
+      : { lat: 28.6139, lng: 77.209 };
+
+    const map = new window.google.maps.Map(mapContainerRef.current, {
+      center,
+      zoom: pgs.length === 1 ? 15 : 12,
+      mapTypeControl: false,
+      streetViewControl: false,
+    });
+
+    const bounds = new window.google.maps.LatLngBounds();
+    pgs.forEach((pg) => {
+      const pos = { lat: pg.latitude, lng: pg.longitude };
+      bounds.extend(pos);
+      const marker = new window.google.maps.Marker({
+        position: pos,
+        map,
+        title: `${pg.title} — ₹${pg.startingRent}/mo`,
+        label: {
+          text: `₹${Math.round(pg.startingRent / 1000)}k`,
+          color: "#ffffff",
+          fontSize: "11px",
+          fontWeight: "bold",
+        },
+      });
+      marker.addListener("click", () => {
+        setSelectedPg(pg);
+        onSelectPg?.(pg.id);
+      });
+    });
+
+    if (pgs.length > 1) {
+      map.fitBounds(bounds);
+    }
+  }, [apiKey, mapsLoaded, pgs, focusedPg, onSelectPg]);
+
+  // Load real interactive street tiles via Leaflet + OpenStreetMap when Google Maps key is omitted
+  useEffect(() => {
+    if (apiKey || typeof window === "undefined") return;
+    if (window.L) {
+      setLeafletLoaded(true);
+      return;
+    }
+    if (!document.getElementById("leaflet-css")) {
+      const link = document.createElement("link");
+      link.id = "leaflet-css";
+      link.rel = "stylesheet";
+      link.href = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
+      document.head.appendChild(link);
+    }
+    const existing = document.getElementById("leaflet-js");
+    if (existing) {
+      existing.addEventListener("load", () => setLeafletLoaded(true));
+      return;
+    }
+    const script = document.createElement("script");
+    script.id = "leaflet-js";
+    script.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
+    script.async = true;
+    script.onload = () => setLeafletLoaded(true);
+    document.head.appendChild(script);
+  }, [apiKey]);
+
+  useEffect(() => {
+    if (apiKey || !leafletLoaded || !mapContainerRef.current || !window.L) return;
+
+    if (leafletMapRef.current) {
+      leafletMapRef.current.remove();
+      leafletMapRef.current = null;
+    }
+
+    const L = window.L;
+    const centerLat = focusedPg?.latitude ?? 28.6139;
+    const centerLng = focusedPg?.longitude ?? 77.209;
+    const map = L.map(mapContainerRef.current, { zoomControl: true }).setView(
+      [centerLat, centerLng],
+      pgs.length === 1 ? 15 : 11
+    );
+    leafletMapRef.current = map;
+
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: "&copy; OpenStreetMap contributors",
+      maxZoom: 19,
+    }).addTo(map);
+
+    const bounds: Array<[number, number]> = [];
+    pgs.forEach((pg) => {
+      const active = pg.id === activePgId || pg.id === selectedPg?.id;
+      const icon = L.divIcon({
+        className: "justnest-pg-marker",
+        html: `<div style="background:${active ? "#e76f51" : "#0f766e"};color:#fff;font-weight:800;font-size:11px;padding:4px 9px;border-radius:9999px;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,0.28);border:2px solid #fff;">₹${pg.startingRent.toLocaleString("en-IN")}</div>`,
+        iconSize: [70, 26],
+        iconAnchor: [35, 13],
+      });
+      const marker = L.marker([pg.latitude, pg.longitude], { icon }).addTo(map);
+      marker.on("click", () => {
+        setSelectedPg(pg);
+        onSelectPg?.(pg.id);
+      });
+      bounds.push([pg.latitude, pg.longitude]);
+    });
+
+    if (bounds.length > 1) {
+      map.fitBounds(bounds, { padding: [36, 36] });
+    }
+
+    return () => {
+      if (leafletMapRef.current) {
+        leafletMapRef.current.remove();
+        leafletMapRef.current = null;
+      }
+    };
+  }, [apiKey, leafletLoaded, pgs, activePgId, selectedPg, onSelectPg]);
+
+  return (
+    <div className={`relative overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 ${heightClass}`}>
+      <div ref={mapContainerRef} className="h-full w-full z-0" />
+
+      {/* Loading overlay while map tiles initialize */}
+      {!apiKey && !leafletLoaded && (
+        <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-100 text-xs font-semibold text-slate-500">
+          <Compass className="mb-2 h-6 w-6 animate-spin text-brand-500" />
+          Loading Delhi NCR street map...
+        </div>
+      )}
+
+      {/* Selected PG Floating Preview Card */}
+      {focusedPg && (
+        <div className="absolute bottom-3 left-3 right-3 z-[400] rounded-xl border border-slate-200 bg-white/95 p-3 shadow-lg backdrop-blur">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5">
+                {focusedPg.isFieldVerified && (
+                  <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
+                )}
+                <p className="truncate text-xs font-bold text-slate-900">{focusedPg.title}</p>
+              </div>
+              <p className="mt-0.5 flex items-center gap-1 truncate text-[11px] text-slate-500">
+                <MapPin className="h-3 w-3 shrink-0 text-brand-500" />
+                {focusedPg.locality}, {focusedPg.city} • ₹
+                {focusedPg.startingRent.toLocaleString("en-IN")}/mo
+              </p>
+            </div>
+            <div className="flex shrink-0 items-center gap-1.5">
+              <a
+                href={`https://www.google.com/maps/search/?api=1&query=${focusedPg.latitude},${focusedPg.longitude}`}
+                target="_blank"
+                rel="noreferrer"
+                className="rounded-lg border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-50"
+                title="Open directions in Google Maps"
+              >
+                <ExternalLink className="h-3.5 w-3.5" />
+              </a>
+              <Link
+                href={`/pg/${focusedPg.slug}`}
+                className="rounded-lg bg-brand-500 px-3 py-1.5 text-xs font-bold text-white hover:bg-brand-600"
+              >
+                View PG
+              </Link>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

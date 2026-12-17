@@ -1,0 +1,294 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================================
+// JUSTNEST — PG-ONLY PROPTECH PLATFORM SCHEMA
+// Strict Rule: Only Paying Guest (PG) accommodations are permitted.
+// No flats, plots, sales, or full-house rentals exist in this schema.
+// ============================================================================
+
+enum UserRole {
+  TENANT
+  OWNER
+  ADMIN
+}
+
+// Locked to PG only at database enum level
+enum PropertyType {
+  PG
+}
+
+enum PgGender {
+  BOYS
+  GIRLS
+  CO_LIVING
+}
+
+enum SharingType {
+  SINGLE
+  DOUBLE
+  TRIPLE
+  FOUR_PLUS
+}
+
+enum ListingStatus {
+  PENDING_VERIFICATION
+  LIVE
+  REJECTED
+  SUSPENDED
+}
+
+enum VisitStatus {
+  PENDING
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+}
+
+enum LeadSource {
+  VISIT_BOOKING
+  PHONE_REVEAL
+  CALLBACK_REQUEST
+}
+
+enum ReportStatus {
+  OPEN
+  UNDER_REVIEW
+  RESOLVED
+  DISMISSED
+}
+
+enum NearbyCategory {
+  COLLEGE
+  OFFICE
+  METRO
+  HOSPITAL
+  MARKET
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  phone        String?  @unique
+  email        String?  @unique
+  city         String?
+  passwordHash String?
+  googleId     String?  @unique
+  avatarUrl    String?
+  authProvider String   @default("PHONE_OTP") // "PHONE_OTP" | "PASSWORD" | "GOOGLE"
+  role          UserRole @default(TENANT)
+  occupation    String?  // e.g. "B.Tech Student - MIET" or "Software Engineer - Cyber City"
+  phoneVerified Boolean  @default(false)
+  emailVerified Boolean  @default(false)
+  isVerified    Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  ownedListings    PgListing[]     @relation("OwnerListings")
+  verifiedListings PgListing[]     @relation("AdminVerifier")
+  shortlists       Shortlist[]
+  visitRequests    VisitRequest[]  @relation("TenantVisits")
+  leadsAsTenant    Lead[]          @relation("TenantLeads")
+  leadsAsOwner     Lead[]          @relation("OwnerLeads")
+  reviews          Review[]
+  reportsFiled     ListingReport[] @relation("Reporter")
+  reportsHandled   ListingReport[] @relation("ReportHandler")
+
+  @@index([phone])
+  @@index([email])
+  @@index([role])
+}
+
+model OtpCode {
+  id        String   @id @default(cuid())
+  phone     String
+  channel   String   @default("PHONE") // "PHONE" | "EMAIL"
+  code      String
+  expiresAt DateTime
+  verified  Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([phone, channel, createdAt])
+}
+
+model PgListing {
+  id                      String        @id @default(cuid())
+  slug                    String        @unique
+  title                   String
+  description             String
+  propertyType            PropertyType  @default(PG)
+  gender                  PgGender
+  city                    String
+  locality                String
+  address                 String
+  pincode                 String
+  latitude                Float
+  longitude               Float
+  nearestCollegeOrOffice  String
+  distanceToLandmarkKm    Float
+  securityDeposit         Int
+  noticePeriodDays        Int           @default(30)
+  curfewTime              String        @default("No Curfew") // e.g. "10:00 PM", "10:30 PM", "11:00 PM", "No Curfew"
+  foodIncluded            Boolean       @default(true)
+  foodType                String        @default("Veg") // "Veg" | "Veg & Non-Veg"
+  foodMenu                Json          // Weekly menu object { breakfast, lunch, snacks, dinner }
+  ac                      Boolean       @default(false)
+  wifi                    Boolean       @default(true)
+  attachedWashroom        Boolean       @default(false)
+  laundry                 Boolean       @default(false)
+  parking                 Boolean       @default(false)
+  powerBackup             Boolean       @default(true)
+  cctv                    Boolean       @default(true)
+  housekeeping            Boolean       @default(true)
+  photos                  String[]
+  houseRules              String[]
+
+  // Verification & Governance: Listings go LIVE ONLY after Admin approval
+  status                  ListingStatus @default(PENDING_VERIFICATION)
+  isFieldVerified         Boolean       @default(false)
+  verificationNotes       String?
+  rejectionReason         String?
+  verifiedAt              DateTime?
+  verifiedById            String?
+  verifiedBy              User?         @relation("AdminVerifier", fields: [verifiedById], references: [id])
+
+  // Clearly marks pre-seeded sample listings for Meerut & Gurugram
+  isSampleData            Boolean       @default(false)
+
+  ownerId                 String
+  owner                   User          @relation("OwnerListings", fields: [ownerId], references: [id], onDelete: Cascade)
+
+  sharingOptions          SharingOption[]
+  nearbyPlaces            NearbyPlace[]
+  shortlists              Shortlist[]
+  visitRequests           VisitRequest[]
+  leads                   Lead[]
+  reviews                 Review[]
+  reports                 ListingReport[]
+
+  createdAt               DateTime      @default(now())
+  updatedAt               DateTime      @updatedAt
+
+  @@index([city, status])
+  @@index([gender, status])
+  @@index([status, isFieldVerified])
+  @@index([ownerId])
+}
+
+model SharingOption {
+  id               String      @id @default(cuid())
+  pgId             String
+  pg               PgListing   @relation(fields: [pgId], references: [id], onDelete: Cascade)
+  sharingType      SharingType
+  monthlyRent      Int
+  totalBeds        Int
+  availableBeds    Int
+  roomSizeSqFt     Int?
+  acAvailable      Boolean     @default(false)
+  attachedWashroom Boolean     @default(false)
+
+  @@unique([pgId, sharingType])
+  @@index([monthlyRent])
+  @@index([availableBeds])
+}
+
+model NearbyPlace {
+  id          String         @id @default(cuid())
+  pgId        String
+  pg          PgListing      @relation(fields: [pgId], references: [id], onDelete: Cascade)
+  name        String
+  category    NearbyCategory
+  distanceKm  Float
+  walkMinutes Int
+
+  @@index([pgId])
+}
+
+model Shortlist {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  pgId      String
+  pg        PgListing @relation(fields: [pgId], references: [id], onDelete: Cascade)
+  createdAt DateTime  @default(now())
+
+  @@unique([userId, pgId])
+}
+
+model VisitRequest {
+  id            String       @id @default(cuid())
+  pgId          String
+  pg            PgListing    @relation(fields: [pgId], references: [id], onDelete: Cascade)
+  tenantId      String
+  tenant        User         @relation("TenantVisits", fields: [tenantId], references: [id], onDelete: Cascade)
+  sharingType   SharingType?
+  preferredDate DateTime
+  preferredSlot String       // e.g. "11:00 AM - 12:00 PM"
+  message       String?
+  status        VisitStatus  @default(PENDING)
+  ownerNote     String?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  @@index([pgId, status])
+  @@index([tenantId])
+}
+
+model Lead {
+  id        String     @id @default(cuid())
+  pgId      String
+  pg        PgListing  @relation(fields: [pgId], references: [id], onDelete: Cascade)
+  tenantId  String
+  tenant    User       @relation("TenantLeads", fields: [tenantId], references: [id], onDelete: Cascade)
+  ownerId   String
+  owner     User       @relation("OwnerLeads", fields: [ownerId], references: [id], onDelete: Cascade)
+  source    LeadSource
+  note      String?
+  contacted Boolean    @default(false)
+  createdAt DateTime   @default(now())
+
+  @@index([ownerId, createdAt])
+}
+
+model Review {
+  id            String    @id @default(cuid())
+  pgId          String
+  pg            PgListing @relation(fields: [pgId], references: [id], onDelete: Cascade)
+  tenantId      String
+  tenant        User      @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  rating        Int       // 1-5
+  cleanliness   Int       // 1-5
+  food          Int       // 1-5
+  safety        Int       // 1-5
+  valueForMoney Int       // 1-5
+  comment       String
+  stayDuration  String?   // e.g. "8 months"
+  createdAt     DateTime  @default(now())
+
+  @@index([pgId])
+}
+
+model ListingReport {
+  id              String       @id @default(cuid())
+  pgId            String
+  pg              PgListing    @relation(fields: [pgId], references: [id], onDelete: Cascade)
+  reporterId      String
+  reporter        User         @relation("Reporter", fields: [reporterId], references: [id], onDelete: Cascade)
+  reason          String       // e.g. "Not a PG (Flat/Full-house)", "Fake photos", "Wrong rent"
+  details         String?
+  status          ReportStatus @default(OPEN)
+  adminResolution String?
+  resolvedById    String?
+  resolvedBy      User?        @relation("ReportHandler", fields: [resolvedById], references: [id])
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  @@index([status])
+  @@index([pgId])
+}

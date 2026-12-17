@@ -1,0 +1,11 @@
+node_modules/
+.next/
+.env
+.env.local
+/data/
+/public/uploads/
+python-service/.venv/
+**/__pycache__/
+python-service/.pytest_cache/
+*.tsbuildinfo
+next-env.d.ts
