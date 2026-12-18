@@ -55,28 +55,31 @@ export async function POST(req: Request) {
 
     const phoneChannel = getConfiguredOtpChannel();
     const emailChannel = getConfiguredEmailChannel();
-    if (!phoneChannel || !emailChannel) {
-      const missing: string[] = [];
-      if (!phoneChannel) missing.push("Phone OTP (WhatsApp / Fast2SMS / Twilio)");
-      if (!emailChannel) missing.push("Email OTP (Gmail SMTP / Resend / Brevo)");
+    if (!emailChannel) {
       return NextResponse.json(
         {
-          error: `Live dual verification requires ${missing.join(" and ")} credentials configured in .env.`,
+          error: "Live Email OTP requires Gmail SMTP (SMTP_USER/SMTP_PASS), Resend, or Brevo credentials configured.",
         },
         { status: 503 }
       );
     }
 
-    const otps = await createDualSignupOtps(phone, email);
-    const [phoneRes, emailRes] = await Promise.all([
-      sendSmsOtp(otps.phone, otps.phoneOtp),
-      sendEmailOtp(otps.email, otps.emailOtp, name),
-    ]);
+    const phoneOtpRequired = Boolean(phoneChannel);
+    const otps = await createDualSignupOtps(phone, email, phoneOtpRequired);
 
-    if (phoneRes.deliveredVia === "not_configured" || emailRes.deliveredVia === "not_configured") {
-      const errs = [phoneRes.providerError, emailRes.providerError].filter(Boolean).join(" | ");
+    const emailPromise = sendEmailOtp(otps.email, otps.emailOtp, name);
+    const phonePromise = phoneOtpRequired
+      ? sendSmsOtp(otps.phone, otps.phoneOtp)
+      : Promise.resolve(null);
+    const [phoneRes, emailRes] = await Promise.all([phonePromise, emailPromise]);
+
+    if (
+      emailRes.deliveredVia === "not_configured" ||
+      (phoneRes && phoneRes.deliveredVia === "not_configured")
+    ) {
+      const errs = [phoneRes?.providerError, emailRes.providerError].filter(Boolean).join(" | ");
       return NextResponse.json(
-        { error: errs || "Failed to dispatch Phone or Email OTP. Check provider settings." },
+        { error: errs || "Failed to dispatch verification OTP. Check provider settings." },
         { status: 503 }
       );
     }
@@ -85,9 +88,12 @@ export async function POST(req: Request) {
       ok: true,
       phone: otps.phone,
       email: otps.email,
-      phoneChannel: phoneRes.deliveredVia,
+      phoneChannel: phoneRes?.deliveredVia ?? null,
       emailChannel: emailRes.deliveredVia,
-      message: `6-digit verification codes sent to ${otps.phone} (${phoneRes.deliveredVia}) and ${otps.email}.`,
+      phoneOtpRequired,
+      message: phoneOtpRequired && phoneRes
+        ? `6-digit verification codes sent to ${otps.phone} (${phoneRes.deliveredVia}) and ${otps.email}.`
+        : `6-digit verification code sent to ${otps.email}. Check your inbox (and spam folder).`,
     });
   } catch (err) {
     return NextResponse.json(

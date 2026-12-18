@@ -690,14 +690,15 @@ export async function checkSignupAvailability(
 
 export async function createDualSignupOtps(
   rawPhone: string,
-  rawEmail: string
+  rawEmail: string,
+  includePhone = true
 ): Promise<{ phone: string; email: string; phoneOtp: string; emailOtp: string }> {
   const phone = normalizeIndianPhone(rawPhone);
   const email = rawEmail.trim().toLowerCase();
   const emailKey = `email:${email}`;
-  const phoneOtp = String(Math.floor(100000 + Math.random() * 900000));
+  const phoneOtp = includePhone ? String(Math.floor(100000 + Math.random() * 900000)) : "";
   const emailOtp = String(Math.floor(100000 + Math.random() * 900000));
-  const phoneHash = hashOtpCode(phone, phoneOtp);
+  const phoneHash = includePhone ? hashOtpCode(phone, phoneOtp) : "";
   const emailHash = hashOtpCode(email, emailOtp);
   const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
 
@@ -705,28 +706,29 @@ export async function createDualSignupOtps(
     await prisma.otpCode.deleteMany({
       where: {
         OR: [
-          { phone, channel: "PHONE", verified: false },
+          ...(includePhone ? [{ phone, channel: "PHONE", verified: false }] : []),
           { phone: emailKey, channel: "EMAIL", verified: false },
         ],
       },
     });
-    await prisma.otpCode.createMany({
-      data: [
-        { phone, channel: "PHONE", code: phoneHash, expiresAt },
-        { phone: emailKey, channel: "EMAIL", code: emailHash, expiresAt },
-      ],
-    });
+    const rows = [
+      ...(includePhone ? [{ phone, channel: "PHONE", code: phoneHash, expiresAt }] : []),
+      { phone: emailKey, channel: "EMAIL", code: emailHash, expiresAt },
+    ];
+    await prisma.otpCode.createMany({ data: rows });
     return { phone, email, phoneOtp, emailOtp };
   }
 
   const store = getFallbackStore();
   store.otps = store.otps.filter(
-    (o) => !(o.phone === phone && (o.channel || "PHONE") === "PHONE") && !(o.phone === emailKey && o.channel === "EMAIL")
+    (o) =>
+      !(includePhone && o.phone === phone && (o.channel || "PHONE") === "PHONE") &&
+      !(o.phone === emailKey && o.channel === "EMAIL")
   );
-  store.otps.push(
-    { phone, channel: "PHONE", code: phoneHash, expiresAt: expiresAt.getTime() },
-    { phone: emailKey, channel: "EMAIL", code: emailHash, expiresAt: expiresAt.getTime() }
-  );
+  if (includePhone) {
+    store.otps.push({ phone, channel: "PHONE", code: phoneHash, expiresAt: expiresAt.getTime() });
+  }
+  store.otps.push({ phone: emailKey, channel: "EMAIL", code: emailHash, expiresAt: expiresAt.getTime() });
   persistFallbackStore(store);
   return { phone, email, phoneOtp, emailOtp };
 }
@@ -737,8 +739,9 @@ export async function signupWithPassword(params: {
   email: string;
   city: string;
   password: string;
-  phoneOtp: string;
+  phoneOtp?: string;
   emailOtp: string;
+  requirePhoneOtp?: boolean;
   role?: UserRole;
   occupation?: string;
 }): Promise<{ ok: boolean; error?: string; user?: SessionUser }> {
@@ -747,7 +750,8 @@ export async function signupWithPassword(params: {
   const cleanPhone = normalizeIndianPhone(params.phone);
   const cleanCity = params.city.trim();
   const emailKey = `email:${cleanEmail}`;
-  const phoneHash = hashOtpCode(cleanPhone, params.phoneOtp.trim());
+  const requirePhoneOtp = params.requirePhoneOtp ?? true;
+  const phoneHash = requirePhoneOtp ? hashOtpCode(cleanPhone, (params.phoneOtp || "").trim()) : "";
   const emailHash = hashOtpCode(cleanEmail, params.emailOtp.trim());
 
   const signupRole: UserRole = isConfiguredAdmin(cleanPhone, cleanEmail)
@@ -766,25 +770,28 @@ export async function signupWithPassword(params: {
     }
 
     const [latestPhoneOtp, latestEmailOtp] = await Promise.all([
-      prisma.otpCode.findFirst({
-        where: { phone: cleanPhone, channel: "PHONE", verified: false },
-        orderBy: { createdAt: "desc" },
-      }),
+      requirePhoneOtp
+        ? prisma.otpCode.findFirst({
+            where: { phone: cleanPhone, channel: "PHONE", verified: false },
+            orderBy: { createdAt: "desc" },
+          })
+        : Promise.resolve(null),
       prisma.otpCode.findFirst({
         where: { phone: emailKey, channel: "EMAIL", verified: false },
         orderBy: { createdAt: "desc" },
       }),
     ]);
 
-    if (!latestPhoneOtp || latestPhoneOtp.code !== phoneHash || latestPhoneOtp.expiresAt < new Date()) {
+    if (requirePhoneOtp && (!latestPhoneOtp || latestPhoneOtp.code !== phoneHash || latestPhoneOtp.expiresAt < new Date())) {
       return { ok: false, error: "Invalid or expired Mobile Phone OTP." };
     }
     if (!latestEmailOtp || latestEmailOtp.code !== emailHash || latestEmailOtp.expiresAt < new Date()) {
       return { ok: false, error: "Invalid or expired Email OTP." };
     }
 
+    const otpIdsToVerify = [latestEmailOtp.id, ...(latestPhoneOtp ? [latestPhoneOtp.id] : [])];
     await prisma.otpCode.updateMany({
-      where: { id: { in: [latestPhoneOtp.id, latestEmailOtp.id] } },
+      where: { id: { in: otpIdsToVerify } },
       data: { verified: true },
     });
 
@@ -798,7 +805,7 @@ export async function signupWithPassword(params: {
         authProvider: "PASSWORD",
         role: signupRole,
         occupation: params.occupation?.trim() || null,
-        phoneVerified: true,
+        phoneVerified: requirePhoneOtp,
         emailVerified: true,
         isVerified: true,
       },
@@ -829,13 +836,15 @@ export async function signupWithPassword(params: {
     return { ok: false, error: "An account with this phone or email already exists. Please log in." };
   }
 
-  const phoneIdx = [...store.otps]
-    .reverse()
-    .findIndex(
-      (o) => o.phone === cleanPhone && (o.channel || "PHONE") === "PHONE" && o.code === phoneHash && o.expiresAt > Date.now()
-    );
-  if (phoneIdx < 0) {
-    return { ok: false, error: "Invalid or expired Mobile Phone OTP." };
+  if (requirePhoneOtp) {
+    const phoneIdx = [...store.otps]
+      .reverse()
+      .findIndex(
+        (o) => o.phone === cleanPhone && (o.channel || "PHONE") === "PHONE" && o.code === phoneHash && o.expiresAt > Date.now()
+      );
+    if (phoneIdx < 0) {
+      return { ok: false, error: "Invalid or expired Mobile Phone OTP." };
+    }
   }
 
   const emailIdx = [...store.otps]
@@ -848,7 +857,9 @@ export async function signupWithPassword(params: {
   }
 
   store.otps = store.otps.filter(
-    (o) => !(o.phone === cleanPhone && (o.channel || "PHONE") === "PHONE") && !(o.phone === emailKey && o.channel === "EMAIL")
+    (o) =>
+      !(requirePhoneOtp && o.phone === cleanPhone && (o.channel || "PHONE") === "PHONE") &&
+      !(o.phone === emailKey && o.channel === "EMAIL")
   );
 
   const newUser: SampleUserRecord = {
@@ -861,7 +872,7 @@ export async function signupWithPassword(params: {
     authProvider: "PASSWORD",
     role: signupRole,
     occupation: params.occupation?.trim() || undefined,
-    phoneVerified: true,
+    phoneVerified: requirePhoneOtp,
     emailVerified: true,
     isVerified: true,
   };
@@ -877,7 +888,7 @@ export async function signupWithPassword(params: {
       email: newUser.email,
       city: newUser.city,
       authProvider: newUser.authProvider,
-      phoneVerified: true,
+      phoneVerified: requirePhoneOtp,
       emailVerified: true,
       role: newUser.role,
       occupation: newUser.occupation,

@@ -77,6 +77,7 @@ export function AuthForm({
   const [showPw, setShowPw] = useState(false);
   const [signupPhoneOtp, setSignupPhoneOtp] = useState("");
   const [signupEmailOtp, setSignupEmailOtp] = useState("");
+  const [signupPhoneOtpRequired, setSignupPhoneOtpRequired] = useState(false);
   const [signupOtpNotice, setSignupOtpNotice] = useState<string | null>(null);
   const [signupResendSec, setSignupResendSec] = useState(0);
 
@@ -166,9 +167,12 @@ export function AuthForm({
         setError(data.error || "Could not send verification OTPs.");
         return;
       }
+      setSignupPhoneOtpRequired(Boolean(data.phoneOtpRequired));
       setSignupOtpNotice(
         data.message ||
-          `Verification codes sent to +91 ${phone} and ${email}. Enter both codes below.`
+          (data.phoneOtpRequired
+            ? `Verification codes sent to +91 ${phone} and ${email}. Enter both codes below.`
+            : `Verification code sent to ${email}. Enter the 6-digit code below.`)
       );
       setSignupResendSec(45);
       setSignupStep("VERIFY_OTPS");
@@ -706,13 +710,21 @@ export function AuthForm({
               disabled={loading}
               className="flex w-full items-center justify-center gap-2 rounded-xl bg-brand-600 py-3 text-sm font-bold text-white shadow-md transition hover:bg-brand-700 disabled:opacity-50"
             >
-              {loading ? "Sending Phone & Email OTPs..." : "Send Phone & Email OTPs"}
+              {loading
+                ? providers.otpEnabled
+                  ? "Sending Phone & Email OTPs..."
+                  : "Sending Email OTP..."
+                : providers.otpEnabled
+                ? "Send Phone & Email OTPs"
+                : "Send Email Verification OTP"}
               <ArrowRight className="h-4 w-4" />
             </button>
 
             <p className="flex items-center gap-1.5 text-[11px] text-slate-500">
               <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
-              Both your mobile number and Gmail are verified via 6-digit OTPs before account activation.
+              {providers.otpEnabled
+                ? "Both your mobile number and Gmail are verified via 6-digit OTPs before account activation."
+                : "Your email is verified via a 6-digit OTP before account activation."}
             </p>
           </form>
         ) : (
@@ -725,7 +737,11 @@ export function AuthForm({
             )}
 
             <div className="flex items-center justify-between text-xs">
-              <span className="font-bold text-slate-700">Verify Both Mobile &amp; Email OTPs</span>
+              <span className="font-bold text-slate-700">
+                {signupPhoneOtpRequired
+                  ? "Verify Both Mobile & Email OTPs"
+                  : "Verify Email OTP"}
+              </span>
               <button
                 type="button"
                 onClick={() => {
@@ -738,25 +754,27 @@ export function AuthForm({
               </button>
             </div>
 
-            <div>
-              <label className="mb-1 block text-xs font-bold text-slate-700">
-                Mobile Phone OTP (sent to +91 {phone}) *
-              </label>
-              <div className="flex items-center rounded-xl border border-slate-300 bg-white px-3 focus-within:border-brand-500">
-                <Phone className="mr-2 h-4 w-4 text-slate-400" />
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  maxLength={6}
-                  required
-                  autoFocus
-                  value={signupPhoneOtp}
-                  onChange={(e) => setSignupPhoneOtp(e.target.value.replace(/\D/g, ""))}
-                  placeholder="6-digit Mobile OTP"
-                  className="w-full py-2.5 text-sm font-bold tracking-[0.25em] outline-none"
-                />
+            {signupPhoneOtpRequired && (
+              <div>
+                <label className="mb-1 block text-xs font-bold text-slate-700">
+                  Mobile Phone OTP (sent to +91 {phone}) *
+                </label>
+                <div className="flex items-center rounded-xl border border-slate-300 bg-white px-3 focus-within:border-brand-500">
+                  <Phone className="mr-2 h-4 w-4 text-slate-400" />
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={6}
+                    required
+                    autoFocus
+                    value={signupPhoneOtp}
+                    onChange={(e) => setSignupPhoneOtp(e.target.value.replace(/\D/g, ""))}
+                    placeholder="6-digit Mobile OTP"
+                    className="w-full py-2.5 text-sm font-bold tracking-[0.25em] outline-none"
+                  />
+                </div>
               </div>
-            </div>
+            )}
 
             <div>
               <label className="mb-1 block text-xs font-bold text-slate-700">
@@ -769,6 +787,7 @@ export function AuthForm({
                   inputMode="numeric"
                   maxLength={6}
                   required
+                  autoFocus={!signupPhoneOtpRequired}
                   value={signupEmailOtp}
                   onChange={(e) => setSignupEmailOtp(e.target.value.replace(/\D/g, ""))}
                   placeholder="6-digit Email OTP"
@@ -779,10 +798,18 @@ export function AuthForm({
 
             <button
               type="submit"
-              disabled={loading || signupPhoneOtp.length !== 6 || signupEmailOtp.length !== 6}
+              disabled={
+                loading ||
+                (signupPhoneOtpRequired && signupPhoneOtp.length !== 6) ||
+                signupEmailOtp.length !== 6
+              }
               className="flex w-full items-center justify-center gap-2 rounded-xl bg-brand-600 py-3 text-sm font-bold text-white shadow-md transition hover:bg-brand-700 disabled:opacity-50"
             >
-              {loading ? "Verifying & Creating Account..." : "Verify Both & Create Account"}
+              {loading
+                ? "Verifying & Creating Account..."
+                : signupPhoneOtpRequired
+                ? "Verify Both & Create Account"
+                : "Verify Email & Create Account"}
               <ArrowRight className="h-4 w-4" />
             </button>
 
@@ -797,7 +824,8 @@ export function AuthForm({
                   onClick={() => handleSendSignupOtps()}
                   className="inline-flex items-center gap-1 font-bold text-brand-600 hover:underline"
                 >
-                  <RefreshCw className="h-3.5 w-3.5" /> Resend Both OTPs
+                  <RefreshCw className="h-3.5 w-3.5" />{" "}
+                  {signupPhoneOtpRequired ? "Resend Both OTPs" : "Resend Email OTP"}
                 </button>
               )}
             </div>

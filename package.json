@@ -18,6 +18,8 @@
     "db:studio": "prisma studio"
   },
   "dependencies": {
+    "@neon/config": "^1.16.0",
+    "@neon/env": "^2.1.27",
     "@prisma/client": "^6.6.0",
     "@types/nodemailer": "^8.0.2",
     "firebase": "^13.5.1",

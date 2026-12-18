@@ -16,6 +16,7 @@ export async function GET() {
     emailOtpEnabled: Boolean(emailChannel),
     emailChannel,
     dualSignupOtpReady: Boolean(otpChannel && emailChannel),
+    signupOtpReady: Boolean(emailChannel),
     googleEnabled,
   });
 }

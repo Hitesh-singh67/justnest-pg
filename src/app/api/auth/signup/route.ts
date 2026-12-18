@@ -9,6 +9,7 @@ import {
 import { signupWithPassword } from "@/lib/db";
 import { isDelhiNcrCity } from "@/lib/geo";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import { getConfiguredOtpChannel } from "@/lib/sms";
 import type { UserRole } from "@/lib/types";
 
 export async function POST(req: Request) {
@@ -59,9 +60,10 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: pwCheck.error }, { status: 400 });
     }
 
+    const phoneOtpRequired = Boolean(getConfiguredOtpChannel());
     const phoneOtp = body.phoneOtp?.trim() || "";
     const emailOtp = body.emailOtp?.trim() || "";
-    if (!/^\d{6}$/.test(phoneOtp)) {
+    if (phoneOtpRequired && !/^\d{6}$/.test(phoneOtp)) {
       return NextResponse.json({ error: "Enter the 6-digit Mobile Phone OTP." }, { status: 400 });
     }
     if (!/^\d{6}$/.test(emailOtp)) {
@@ -76,6 +78,7 @@ export async function POST(req: Request) {
       password: body.password!,
       phoneOtp,
       emailOtp,
+      requirePhoneOtp: phoneOtpRequired,
       role: body.role,
       occupation: body.occupation,
     });
