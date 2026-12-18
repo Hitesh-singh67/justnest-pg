@@ -1,5 +1,5 @@
-python-service
-.neon
-data
+/python-service
+/.neon
+/data
 .env*
 !.env.example
