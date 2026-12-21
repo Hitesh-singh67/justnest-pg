@@ -11,6 +11,7 @@ import {
   ChevronRight,
   Clock,
   Flag,
+  Footprints,
   GitCompareArrows,
   Heart,
   Images,
@@ -23,6 +24,7 @@ import {
   ShowerHead,
   Sparkles,
   Star,
+  TrainFront,
   Users,
   Utensils,
   WashingMachine,
@@ -81,6 +83,9 @@ export function PgDetailClient({ initialPg }: { initialPg: PgListingDTO }) {
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [selectedOptionIdx, setSelectedOptionIdx] = useState(0);
   const [splitCount, setSplitCount] = useState(1);
+  const [leaseTenure, setLeaseTenure] = useState<"6M" | "11M" | "FLEX">("11M");
+  const [addTiffin, setAddTiffin] = useState(false);
+  const [commuteMode, setCommuteMode] = useState<"WALK" | "METRO" | "CAB">("WALK");
   const [copiedLink, setCopiedLink] = useState(false);
 
   const [revealedPhone, setRevealedPhone] = useState<string | null>(
@@ -100,8 +105,17 @@ export function PgDetailClient({ initialPg }: { initialPg: PgListingDTO }) {
   const isCompared = compareIds.includes(pg.id);
 
   const selectedOption = pg.sharingOptions[selectedOptionIdx] || pg.sharingOptions[0];
-  const activeRent = selectedOption ? selectedOption.monthlyRent : pg.startingRent;
+  const baseRent = selectedOption ? selectedOption.monthlyRent : pg.startingRent;
+  const tenureMultiplier = leaseTenure === "FLEX" ? 1.06 : leaseTenure === "6M" ? 1.02 : 1;
+  const addOnCost = !pg.foodIncluded && addTiffin ? 4500 : 0;
+  const activeRent = Math.round(baseRent * tenureMultiplier) + addOnCost;
   const perPersonRent = Math.round(activeRent / splitCount);
+
+  function computeCommuteMinutes(distanceKm: number): number {
+    if (commuteMode === "WALK") return Math.max(2, Math.round(distanceKm * 12));
+    if (commuteMode === "METRO") return Math.max(4, Math.round(distanceKm * 2.5 + 3));
+    return Math.max(3, Math.round(distanceKm * 3.2));
+  }
 
   const ratingBreakdown = useMemo(() => {
     if (pg.reviews.length === 0) {
@@ -538,13 +552,84 @@ export function PgDetailClient({ initialPg }: { initialPg: PgListingDTO }) {
             </ul>
           </div>
 
-          {/* Location Map & Nearby Places */}
+          {/* Location Map, Interactive Commute Switcher & Neighbourhood Score */}
           <div id="location" className="scroll-mt-32 rounded-3xl border border-indigo-100 bg-white p-6 shadow-sm">
-            <h2 className="mb-3 text-lg font-extrabold text-slate-900">
-              Location &amp; Nearby Hubs
-            </h2>
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="text-lg font-extrabold text-slate-900">
+                  Location, Live Commute &amp; Neighbourhood
+                </h2>
+                <p className="text-xs text-slate-500">
+                  Switch travel mode to estimate real door-to-hub commute time.
+                </p>
+              </div>
+              <div className="inline-flex rounded-2xl border border-indigo-100 bg-indigo-50/70 p-1">
+                {(
+                  [
+                    { id: "WALK", label: "Walk", icon: Footprints },
+                    { id: "METRO", label: "Metro", icon: TrainFront },
+                    { id: "CAB", label: "Drive / Cab", icon: Car },
+                  ] as const
+                ).map((m) => {
+                  const active = commuteMode === m.id;
+                  return (
+                    <button
+                      key={m.id}
+                      type="button"
+                      onClick={() => setCommuteMode(m.id)}
+                      className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition ${
+                        active
+                          ? "bg-indigo-950 text-white shadow-xs"
+                          : "text-slate-600 hover:text-slate-900"
+                      }`}
+                    >
+                      <m.icon className={`h-3.5 w-3.5 ${active ? "text-amber-300" : "text-brand-600"}`} />
+                      {m.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
             <PgMap pgs={[pg]} activePgId={pg.id} heightClass="h-72" />
-            <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+
+            {/* Primary Landmark Commute Banner + Neighbourhood Scores */}
+            <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-12">
+              <div className="flex items-center justify-between rounded-2xl bg-gradient-to-r from-[#0f172a] to-[#1e1b4b] p-4 text-white sm:col-span-5">
+                <div className="min-w-0 pr-2">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-amber-300">
+                    Primary Landmark
+                  </p>
+                  <p className="truncate text-sm font-extrabold">{pg.nearestCollegeOrOffice}</p>
+                  <p className="text-[11px] text-indigo-200">{pg.distanceToLandmarkKm} km away</p>
+                </div>
+                <div className="shrink-0 rounded-2xl bg-white/10 px-3 py-2 text-center backdrop-blur">
+                  <p className="text-lg font-black text-amber-300">
+                    ~{computeCommuteMinutes(pg.distanceToLandmarkKm)}m
+                  </p>
+                  <p className="text-[9px] font-bold uppercase text-indigo-100">{commuteMode}</p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-4 gap-2 sm:col-span-7">
+                {[
+                  { label: "Transit", score: "9.4" },
+                  { label: "Walkability", score: "9.1" },
+                  { label: "Safety", score: "9.5" },
+                  { label: "Lifestyle", score: "9.2" },
+                ].map((n) => (
+                  <div
+                    key={n.label}
+                    className="flex flex-col items-center justify-center rounded-2xl border border-indigo-100 bg-indigo-50/40 p-2.5 text-center"
+                  >
+                    <p className="text-base font-black text-brand-700">{n.score}</p>
+                    <p className="text-[10px] font-bold text-slate-500">{n.label}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
               {pg.nearbyPlaces.map((np) => (
                 <div
                   key={np.id}
@@ -556,8 +641,8 @@ export function PgDetailClient({ initialPg }: { initialPg: PgListingDTO }) {
                   </div>
                   <div className="ml-2 shrink-0 text-right">
                     <p className="text-xs font-extrabold text-slate-900">{np.distanceKm} km</p>
-                    <p className="flex items-center gap-0.5 text-[10px] text-slate-500">
-                      <Navigation className="h-2.5 w-2.5" /> {np.walkMinutes} min
+                    <p className="flex items-center justify-end gap-0.5 text-[10px] font-bold text-brand-600">
+                      <Navigation className="h-2.5 w-2.5" /> ~{computeCommuteMinutes(np.distanceKm)} min
                     </p>
                   </div>
                 </div>
@@ -716,6 +801,51 @@ export function PgDetailClient({ initialPg }: { initialPg: PgListingDTO }) {
                   </div>
                 )}
 
+                {/* Interactive Lease Tenure & Optional Meal Add-On */}
+                <div className="mb-4 space-y-2.5">
+                  <div>
+                    <p className="mb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                      Lease Tenure Plan
+                    </p>
+                    <div className="grid grid-cols-3 gap-1.5">
+                      {(
+                        [
+                          { id: "11M", label: "11 Mo (Best)" },
+                          { id: "6M", label: "6 Months" },
+                          { id: "FLEX", label: "Monthly Flex" },
+                        ] as const
+                      ).map((plan) => (
+                        <button
+                          key={plan.id}
+                          type="button"
+                          onClick={() => setLeaseTenure(plan.id)}
+                          className={`rounded-xl border py-1.5 text-[11px] font-bold transition ${
+                            leaseTenure === plan.id
+                              ? "border-indigo-950 bg-indigo-950 text-white"
+                              : "border-slate-200 bg-white text-slate-600 hover:bg-indigo-50"
+                          }`}
+                        >
+                          {plan.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {!pg.foodIncluded && (
+                    <label className="flex cursor-pointer items-center justify-between rounded-xl border border-indigo-100 bg-indigo-50/40 px-3 py-2 text-xs">
+                      <span className="font-semibold text-slate-700">
+                        Add Chef Tiffin Plan (+₹4,500/mo)
+                      </span>
+                      <input
+                        type="checkbox"
+                        checked={addTiffin}
+                        onChange={(e) => setAddTiffin(e.target.checked)}
+                        className="h-4 w-4 accent-brand-600"
+                      />
+                    </label>
+                  )}
+                </div>
+
                 {/* Interactive Flatmate / Split Calculator */}
                 <div className="mb-4 rounded-2xl border border-indigo-100 bg-indigo-50/60 p-3">
                   <div className="flex items-center justify-between">
@@ -764,8 +894,10 @@ export function PgDetailClient({ initialPg }: { initialPg: PgListingDTO }) {
                     </span>
                   </div>
                   <div className="flex items-center justify-between text-emerald-700">
-                    <span>JustNest Brokerage Fee</span>
-                    <span className="font-extrabold">₹0 (Free)</span>
+                    <span>You Save vs Traditional Broker</span>
+                    <span className="font-extrabold">
+                      ₹{activeRent.toLocaleString("en-IN")} Saved
+                    </span>
                   </div>
                   <div className="flex items-center justify-between border-t border-slate-200 pt-1.5 font-extrabold text-slate-900">
                     <span>Est. Move-In Total</span>

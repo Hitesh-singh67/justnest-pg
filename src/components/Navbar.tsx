@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -8,6 +8,7 @@ import {
   Heart,
   LogOut,
   Menu,
+  Search,
   ShieldCheck,
   Sparkles,
   User,
@@ -15,11 +16,24 @@ import {
 } from "lucide-react";
 import { useApp } from "./AppProvider";
 import { JustNestLogo } from "./JustNestLogo";
+import { QuickCommandModal } from "./QuickCommandModal";
 
 export function Navbar() {
   const pathname = usePathname();
   const { user, shortlistIds, compareIds, logout } = useApp();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [commandOpen, setCommandOpen] = useState(false);
+
+  useEffect(() => {
+    function onKeyDown(e: KeyboardEvent) {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setCommandOpen((v) => !v);
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
 
   const navLinks = [
     { href: "/search", label: "Explore Homes" },
@@ -78,8 +92,21 @@ export function Navbar() {
           })}
         </nav>
 
-        {/* Auth CTA */}
+        {/* Quick Command + Auth CTA */}
         <div className="hidden items-center gap-2 md:flex">
+          <button
+            type="button"
+            onClick={() => setCommandOpen(true)}
+            className="inline-flex items-center gap-2 rounded-xl border border-indigo-100 bg-white px-3 py-2 text-xs font-semibold text-slate-500 shadow-xs transition hover:border-brand-400 hover:text-brand-700"
+            title="Quick Jump Search (Ctrl+K)"
+          >
+            <Search className="h-3.5 w-3.5 text-brand-500" />
+            <span className="hidden lg:inline">Quick Jump</span>
+            <kbd className="rounded bg-indigo-50 px-1.5 py-0.5 text-[10px] font-bold text-brand-700">
+              Ctrl K
+            </kbd>
+          </button>
+
           {user ? (
             <div className="flex items-center gap-2">
               <div className="flex items-center gap-2 rounded-2xl border border-indigo-100 bg-indigo-50/60 px-3 py-1.5 shadow-xs">
@@ -168,6 +195,7 @@ export function Navbar() {
           </div>
         </div>
       )}
+      <QuickCommandModal open={commandOpen} onClose={() => setCommandOpen(false)} />
     </header>
   );
 }

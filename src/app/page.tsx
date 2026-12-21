@@ -17,6 +17,7 @@ import { listPublicPgs } from "@/lib/db";
 import { INDIAN_CITY_METADATA } from "@/lib/geo";
 import { SearchBar } from "@/components/SearchBar";
 import { HomeShowcaseClient } from "@/components/HomeShowcaseClient";
+import { SavingsCalculator } from "@/components/SavingsCalculator";
 
 export const dynamic = "force-dynamic";
 
@@ -295,6 +296,9 @@ export default async function HomePage() {
 
       {/* Interactive Signature Collection */}
       <HomeShowcaseClient listings={pgs} />
+
+      {/* Interactive Zero-Brokerage Savings Calculator */}
+      <SavingsCalculator />
 
       {/* Editorial Photo-Backed Pan-India Cities Showcase */}
       <section className="mx-auto mt-18 max-w-7xl px-4 sm:px-6">

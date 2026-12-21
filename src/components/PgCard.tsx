@@ -9,6 +9,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock,
+  Eye,
   GitCompareArrows,
   Heart,
   Home,
@@ -22,6 +23,7 @@ import {
 } from "lucide-react";
 import type { PgListingDTO } from "@/lib/types";
 import { useApp } from "./AppProvider";
+import { QuickViewModal } from "./QuickViewModal";
 
 const PROPERTY_BADGE: Record<
   string,
@@ -77,6 +79,7 @@ export function PgCard({
 }) {
   const { shortlistIds, compareIds, toggleShortlist, toggleCompare } = useApp();
   const [photoIdx, setPhotoIdx] = useState(0);
+  const [quickOpen, setQuickOpen] = useState(false);
 
   const photos = pg.photos?.length ? pg.photos : [FALLBACK_PHOTO];
   const isShortlisted = shortlistIds.includes(pg.id);
@@ -152,19 +155,35 @@ export function PgCard({
           </span>
         </div>
 
-        {/* Shortlist */}
-        <button
-          type="button"
-          onClick={() => toggleShortlist(pg.id)}
-          aria-label={isShortlisted ? "Remove from shortlist" : "Add to shortlist"}
-          className={`absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full shadow-lg backdrop-blur transition ${
-            isShortlisted
-              ? "bg-coral-500 text-white"
-              : "bg-white/90 text-slate-700 hover:bg-white hover:text-coral-500"
-          }`}
-        >
-          <Heart className={`h-4 w-4 ${isShortlisted ? "fill-current" : ""}`} />
-        </button>
+        {/* Quick Peek + Shortlist */}
+        <div className="absolute right-3 top-3 flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              setQuickOpen(true);
+            }}
+            aria-label="Quick peek residence"
+            title="Quick Peek"
+            className="flex h-9 items-center gap-1 rounded-full bg-slate-950/80 px-2.5 text-[11px] font-bold text-white shadow-lg backdrop-blur transition hover:bg-brand-600"
+          >
+            <Eye className="h-3.5 w-3.5 text-amber-300" />
+            <span className="hidden sm:inline">Peek</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => toggleShortlist(pg.id)}
+            aria-label={isShortlisted ? "Remove from shortlist" : "Add to shortlist"}
+            className={`flex h-9 w-9 items-center justify-center rounded-full shadow-lg backdrop-blur transition ${
+              isShortlisted
+                ? "bg-coral-500 text-white"
+                : "bg-white/90 text-slate-700 hover:bg-white hover:text-coral-500"
+            }`}
+          >
+            <Heart className={`h-4 w-4 ${isShortlisted ? "fill-current" : ""}`} />
+          </button>
+        </div>
 
         {/* Photo Dots */}
         {photos.length > 1 && (
@@ -312,6 +331,7 @@ export function PgCard({
           </div>
         </div>
       </div>
+      <QuickViewModal pg={pg} open={quickOpen} onClose={() => setQuickOpen(false)} />
     </article>
   );
 }
