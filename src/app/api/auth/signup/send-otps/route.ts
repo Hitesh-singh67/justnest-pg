@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { isValidIndianPhone, validateStrongPassword } from "@/lib/auth";
 import { checkSignupAvailability, createDualSignupOtps } from "@/lib/db";
 import { getConfiguredEmailChannel, sendEmailOtp } from "@/lib/email";
-import { isDelhiNcrCity } from "@/lib/geo";
+import { isValidIndianCity } from "@/lib/geo";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { getConfiguredOtpChannel, sendSmsOtp } from "@/lib/sms";
 
@@ -39,8 +39,8 @@ export async function POST(req: Request) {
     if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return NextResponse.json({ error: "Enter a valid Gmail / email address." }, { status: 400 });
     }
-    if (!city || !isDelhiNcrCity(city)) {
-      return NextResponse.json({ error: "Select a valid city in the Delhi NCR region." }, { status: 400 });
+    if (!city || !isValidIndianCity(city)) {
+      return NextResponse.json({ error: "Enter a valid Indian city name." }, { status: 400 });
     }
 
     const pwCheck = validateStrongPassword(body.password || "");

@@ -24,6 +24,7 @@ import type {
   ListingReportDTO,
   ListingStatus,
   PgListingDTO,
+  PropertyType,
   ReportStatus,
   ReviewDTO,
   SearchFilters,
@@ -93,8 +94,12 @@ function getFallbackStore(): FallbackStore {
       try {
         const raw = fs.readFileSync(LOCAL_DB_PATH, "utf8");
         const parsed = JSON.parse(raw) as FallbackStore;
-        // Merge any newly added sample PGs that aren't in the saved file yet
-        const existingIds = new Set((parsed.listings || []).map((l) => l.id));
+        // Merge any newly added sample properties that aren't in the saved file yet
+        parsed.listings = (parsed.listings || []).map((l) => ({
+          ...l,
+          propertyType: l.propertyType || "PG",
+        }));
+        const existingIds = new Set(parsed.listings.map((l) => l.id));
         for (const samplePg of SAMPLE_PG_LISTINGS) {
           if (!existingIds.has(samplePg.id)) {
             parsed.listings.push(structuredClone(samplePg));
@@ -181,7 +186,7 @@ function mapPrismaPgToDTO(
     slug: row.slug,
     title: row.title,
     description: row.description,
-    propertyType: "PG",
+    propertyType: (row.propertyType || "PG") as PropertyType,
     gender: row.gender,
     city: row.city,
     locality: row.locality,
@@ -260,6 +265,10 @@ function applySearchFilters(listings: PgListingDTO[], filters: SearchFilters): P
   if (filters.city && filters.city !== "All") {
     const cityLower = filters.city.trim().toLowerCase();
     results = results.filter((pg) => pg.city.toLowerCase() === cityLower);
+  }
+
+  if (filters.propertyType) {
+    results = results.filter((pg) => (pg.propertyType || "PG") === filters.propertyType);
   }
 
   if (filters.q && filters.q.trim()) {
@@ -1458,7 +1467,7 @@ export async function createOwnerPgListing(
         slug,
         title: input.title,
         description: input.description,
-        propertyType: "PG",
+        propertyType: input.propertyType || "PG",
         gender: input.gender,
         city: input.city,
         locality: input.locality,
@@ -1539,7 +1548,7 @@ export async function createOwnerPgListing(
     slug,
     title: input.title,
     description: input.description,
-    propertyType: "PG",
+    propertyType: input.propertyType || "PG",
     gender: input.gender,
     city: input.city,
     locality: input.locality,

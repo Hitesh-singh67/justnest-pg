@@ -1,7 +1,15 @@
 export type UserRole = "TENANT" | "OWNER" | "ADMIN";
-export type PropertyType = "PG";
-export type PgGender = "BOYS" | "GIRLS" | "CO_LIVING";
-export type SharingType = "SINGLE" | "DOUBLE" | "TRIPLE" | "FOUR_PLUS";
+export type PropertyType = "PG" | "APARTMENT" | "INDEPENDENT_HOUSE";
+export type PgGender = "BOYS" | "GIRLS" | "CO_LIVING" | "FAMILY" | "ALL";
+export type SharingType =
+  | "SINGLE"
+  | "DOUBLE"
+  | "TRIPLE"
+  | "FOUR_PLUS"
+  | "STUDIO"
+  | "ONE_BHK"
+  | "TWO_BHK"
+  | "THREE_BHK";
 export type ListingStatus = "PENDING_VERIFICATION" | "LIVE" | "REJECTED" | "SUSPENDED";
 export type VisitStatus = "PENDING" | "CONFIRMED" | "COMPLETED" | "CANCELLED";
 export type LeadSource = "VISIT_BOOKING" | "PHONE_REVEAL" | "CALLBACK_REQUEST";
@@ -166,6 +174,7 @@ export interface ListingReportDTO {
 export interface SearchFilters {
   q?: string;
   city?: string;
+  propertyType?: PropertyType | "";
   gender?: PgGender | "";
   sharing?: SharingType | "";
   minRent?: number;

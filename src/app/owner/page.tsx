@@ -100,19 +100,19 @@ export default function OwnerDashboardPage() {
       <div className="mx-auto max-w-xl px-4 py-16 text-center">
         <div className="rounded-3xl border border-slate-200 bg-white p-8 shadow-sm">
           <Building2 className="mx-auto h-12 w-12 text-brand-500" />
-          <h1 className="mt-4 text-2xl font-extrabold text-slate-900">PG Owner Dashboard</h1>
+          <h1 className="mt-4 text-2xl font-extrabold text-slate-900">Property Owner Dashboard</h1>
           <p className="mt-2 text-sm text-slate-600">
-            List your Paying Guest property, update vacant beds in real time, and manage tenant
-            visits &amp; leads.
+            List your PG, Apartment, or Independent House, update vacant rooms/units in real time,
+            and manage tenant visits &amp; leads.
           </p>
           <button
             type="button"
             onClick={() =>
-              openLoginModal("OWNER", "Sign in as a PG Owner (or choose a Sample Owner account).")
+              openLoginModal("OWNER", "Sign in as a Property Owner to manage your listings.")
             }
-            className="mt-6 rounded-xl bg-brand-500 px-6 py-3 text-sm font-bold text-white hover:bg-brand-600"
+            className="mt-6 rounded-xl bg-[#082220] px-6 py-3 text-sm font-bold text-white hover:bg-brand-600"
           >
-            Login as PG Owner (Phone OTP)
+            Sign In as Property Owner
           </button>
         </div>
       </div>
@@ -126,7 +126,7 @@ export default function OwnerDashboardPage() {
           <p className="text-xs font-bold uppercase tracking-wider text-brand-600">
             Owner Workspace • {user.name}
           </p>
-          <h1 className="text-2xl font-extrabold text-slate-900">Manage Your PGs &amp; Leads</h1>
+          <h1 className="text-2xl font-extrabold text-slate-900">Manage Your Properties &amp; Leads</h1>
         </div>
         <button
           type="button"
@@ -134,9 +134,9 @@ export default function OwnerDashboardPage() {
             setEditingPg(null);
             setTab("ADD");
           }}
-          className="inline-flex items-center gap-2 rounded-xl bg-brand-500 px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-brand-600"
+          className="inline-flex items-center gap-2 rounded-xl bg-[#082220] px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-brand-600"
         >
-          <PlusCircle className="h-4 w-4" /> Add New PG
+          <PlusCircle className="h-4 w-4" /> Add Property
         </button>
       </div>
 

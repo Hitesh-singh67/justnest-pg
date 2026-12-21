@@ -35,6 +35,24 @@ const SHARING_LABELS: Record<string, string> = {
   DOUBLE: "Double Sharing",
   TRIPLE: "Triple Sharing",
   FOUR_PLUS: "4+ Sharing",
+  STUDIO: "Studio Suite",
+  ONE_BHK: "1 BHK Apartment",
+  TWO_BHK: "2 BHK Residence",
+  THREE_BHK: "3 BHK+ Home / Villa",
+};
+
+const TYPE_LABELS: Record<string, string> = {
+  PG: "PG & Co-Living",
+  APARTMENT: "Apartment",
+  INDEPENDENT_HOUSE: "Independent House",
+};
+
+const GENDER_LABELS: Record<string, string> = {
+  BOYS: "Boys",
+  GIRLS: "Girls",
+  CO_LIVING: "Co-Living",
+  FAMILY: "Family & Professionals",
+  ALL: "Open to All",
 };
 
 export function PgDetailClient({ initialPg }: { initialPg: PgListingDTO }) {
@@ -142,13 +160,13 @@ export function PgDetailClient({ initialPg }: { initialPg: PgListingDTO }) {
           </Link>
           <span>/</span>
           <Link href={`/search?city=${encodeURIComponent(pg.city)}`} className="hover:text-brand-600">
-            {pg.city} PGs
+            {pg.city} Homes
           </Link>
           <span>/</span>
           <span className="font-semibold text-slate-800">{pg.locality}</span>
         </div>
         <span className="text-[11px] font-semibold text-emerald-700">
-          Verified PG Listing
+          Verified {TYPE_LABELS[pg.propertyType] || "Residence"}
         </span>
       </div>
 
@@ -165,12 +183,12 @@ export function PgDetailClient({ initialPg }: { initialPg: PgListingDTO }) {
                 className="h-full w-full object-cover"
               />
               <div className="absolute left-3 top-3 flex flex-wrap gap-2">
-                <span className="rounded-full bg-slate-900/80 px-3 py-1 text-xs font-bold text-white backdrop-blur">
-                  {pg.gender === "BOYS" ? "Boys PG" : pg.gender === "GIRLS" ? "Girls PG" : "Co-Living PG"}
+                <span className="rounded-full bg-[#082220]/90 px-3 py-1 text-xs font-bold text-[#e8b86d] backdrop-blur">
+                  {TYPE_LABELS[pg.propertyType] || "PG"} • {GENDER_LABELS[pg.gender] || "All"}
                 </span>
                 {pg.isFieldVerified && (
                   <span className="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-3 py-1 text-xs font-bold text-white">
-                    <ShieldCheck className="h-3.5 w-3.5" /> Verified PG
+                    <ShieldCheck className="h-3.5 w-3.5" /> Verified Listing
                   </span>
                 )}
               </div>
@@ -220,7 +238,9 @@ export function PgDetailClient({ initialPg }: { initialPg: PgListingDTO }) {
           {/* Rent Per Sharing Type */}
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <h2 className="text-lg font-extrabold text-slate-900">
-              Room Sharing &amp; Monthly Rent
+              {pg.propertyType === "PG"
+                ? "Room Sharing & Monthly Rent"
+                : "Unit Configurations & Monthly Rent"}
             </h2>
             <p className="mt-0.5 text-xs text-slate-500">
               Security Deposit: <strong className="text-slate-800">₹{pg.securityDeposit.toLocaleString("en-IN")}</strong> • Notice Period:{" "}
@@ -243,14 +263,17 @@ export function PgDetailClient({ initialPg }: { initialPg: PgListingDTO }) {
                     </p>
                     <p className="mt-1.5 inline-flex items-center gap-1 text-xs font-bold text-emerald-600">
                       <BedDouble className="h-3.5 w-3.5" />
-                      {opt.availableBeds} / {opt.totalBeds} beds available
+                      {opt.availableBeds} / {opt.totalBeds}{" "}
+                      {pg.propertyType === "PG" ? "beds available" : "units available"}
                     </p>
                   </div>
                   <div className="text-right">
                     <p className="text-lg font-extrabold text-brand-700">
                       ₹{opt.monthlyRent.toLocaleString("en-IN")}
                     </p>
-                    <p className="text-[11px] text-slate-500">per bed / mo</p>
+                    <p className="text-[11px] text-slate-500">
+                      {pg.propertyType === "PG" ? "per bed / mo" : "per month"}
+                    </p>
                   </div>
                 </div>
               ))}
@@ -259,7 +282,7 @@ export function PgDetailClient({ initialPg }: { initialPg: PgListingDTO }) {
 
           {/* Amenities */}
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <h2 className="text-lg font-extrabold text-slate-900">PG Amenities</h2>
+            <h2 className="text-lg font-extrabold text-slate-900">Property Amenities</h2>
             <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
               {amenities.map((am) => (
                 <div
@@ -440,7 +463,9 @@ export function PgDetailClient({ initialPg }: { initialPg: PgListingDTO }) {
                 <span className="text-sm text-slate-500">/ month</span>
               </div>
               <p className="mt-1 text-xs font-semibold text-emerald-600">
-                {pg.totalAvailableBeds} beds vacant across {pg.sharingOptions.length} sharing types • Zero Brokerage
+                {pg.totalAvailableBeds}{" "}
+                {pg.propertyType === "PG" ? "beds vacant" : "units ready"} across{" "}
+                {pg.sharingOptions.length} option{pg.sharingOptions.length > 1 ? "s" : ""} • Zero Brokerage
               </p>
 
               {/* Book Visit CTA */}
@@ -454,7 +479,7 @@ export function PgDetailClient({ initialPg }: { initialPg: PgListingDTO }) {
 
               {/* Owner Phone Gate (Shown ONLY to logged-in users) */}
               <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3.5">
-                <p className="text-xs font-bold text-slate-700">PG Owner: {pg.ownerName}</p>
+                <p className="text-xs font-bold text-slate-700">Property Owner: {pg.ownerName}</p>
                 {user && revealedPhone ? (
                   <div className="mt-2 flex items-center justify-between rounded-lg bg-emerald-50 px-3 py-2 text-emerald-800 ring-1 ring-emerald-200">
                     <span className="flex items-center gap-1.5 text-sm font-extrabold">
@@ -521,7 +546,7 @@ export function PgDetailClient({ initialPg }: { initialPg: PgListingDTO }) {
                 onClick={() => setReportOpen(true)}
                 className="mt-3 flex w-full items-center justify-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-rose-600"
               >
-                <Flag className="h-3.5 w-3.5" /> Report incorrect info or non-PG listing
+                <Flag className="h-3.5 w-3.5" /> Report incorrect info or policy violation
               </button>
             </div>
           </div>

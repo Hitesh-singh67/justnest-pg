@@ -4,25 +4,39 @@
   --color-brand-50: #effcf9;
   --color-brand-100: #d5f5ef;
   --color-brand-200: #a7ebe0;
-  --color-brand-500: #0d9488;
-  --color-brand-600: #0f766e;
-  --color-brand-700: #115e59;
-  --color-brand-900: #0b3b38;
-  --color-coral-500: #e76f51;
-  --color-coral-600: #d45b3e;
+  --color-brand-500: #0d7a70;
+  --color-brand-600: #0a5e56;
+  --color-brand-700: #084b45;
+  --color-brand-900: #062825;
+  --color-gold-400: #e8b86d;
+  --color-gold-500: #d69e4e;
+  --color-gold-600: #b88134;
+  --color-coral-500: #e06d53;
+  --color-coral-600: #c8583e;
   --color-emerald-500: #0fa968;
 }
 
 :root {
-  --background: #faf9f6;
-  --foreground: #141c1b;
+  --background: #faf8f4;
+  --foreground: #0f1b1a;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: "Plus Jakarta Sans", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
+}
+
+.font-editorial {
+  font-family: Georgia, "Times New Roman", Cambria, serif;
+}
+
+.bg-arch-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 40px 40px;
 }
 
 ::-webkit-scrollbar {

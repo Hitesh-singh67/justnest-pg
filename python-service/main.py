@@ -4,13 +4,13 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from typing import List
 
-from validators import DELHI_NCR_CITIES, PgValidationRequest, PgValidationResponse, validate_pg_listing
+from validators import POPULAR_INDIAN_CITIES, PgValidationRequest, PgValidationResponse, validate_pg_listing
 from geo import haversine_km, estimate_walk_minutes, google_maps_distance_km
 
 app = FastAPI(
-    title="JustNest PG-Only Validation & Geo Service",
-    description="Python microservice for strict PG-only listing compliance, Delhi NCR scoping, Google Maps/Haversine proximity, and market insights.",
-    version="1.1.0",
+    title="JustNest Residential Stays Validation & Geo Service",
+    description="Python microservice for Pan-India PG, Apartment & Independent House validation, proximity scoring, and market benchmarks.",
+    version="2.0.0",
 )
 
 allowed_origins = [
@@ -46,9 +46,10 @@ def health():
     return {
         "status": "ok",
         "service": "justnest-python",
-        "pgOnlyEnforced": True,
-        "region": "Delhi NCR",
-        "supportedCities": DELHI_NCR_CITIES,
+        "pgOnlyEnforced": False,
+        "supportedPropertyTypes": ["PG", "APARTMENT", "INDEPENDENT_HOUSE"],
+        "region": "Pan-India",
+        "supportedCities": POPULAR_INDIAN_CITIES,
     }
 
 
@@ -84,16 +85,18 @@ async def compute_distances(payload: DistanceRequest):
 @app.get("/api/analytics/market")
 def market_overview():
     return {
-        "region": "Delhi NCR",
-        "supported_cities": DELHI_NCR_CITIES,
-        "policy": "100% Paying Guest (PG) accommodations only",
+        "region": "Pan-India",
+        "supported_cities": POPULAR_INDIAN_CITIES,
+        "supported_property_types": ["PG", "APARTMENT", "INDEPENDENT_HOUSE"],
+        "policy": "Verified residential stays only (PGs, Apartments & Independent Houses)",
         "city_benchmarks": {
-            "Delhi": {"avg_rent_inr": 13500, "top_hubs": ["DU North Campus", "Mukherjee Nagar", "Hauz Khas / IIT", "Laxmi Nagar"]},
-            "Gurugram": {"avg_rent_inr": 14800, "top_hubs": ["DLF Cyber City", "Udyog Vihar", "Sector 14", "HUDA City Centre / Sector 45"]},
-            "Noida": {"avg_rent_inr": 11200, "top_hubs": ["Sector 62 IT Hub", "Sector 125/126 Amity", "Sector 18"]},
-            "Greater Noida": {"avg_rent_inr": 8600, "top_hubs": ["Knowledge Park II", "Knowledge Park III", "Pari Chowk"]},
-            "Ghaziabad": {"avg_rent_inr": 8400, "top_hubs": ["Indirapuram", "Vaishali Metro", "Kaushambi"]},
-            "Faridabad": {"avg_rent_inr": 8900, "top_hubs": ["Sector 15", "Bata Chowk Metro", "NIT Faridabad"]},
-            "Meerut": {"avg_rent_inr": 7600, "top_hubs": ["MIET Modipuram", "CCS University", "Shastri Nagar", "Subharti University"]},
+            "Bengaluru": {"avg_rent_inr": 19500, "top_hubs": ["Indiranagar", "Koramangala", "Whitefield", "HSR Layout"]},
+            "Mumbai": {"avg_rent_inr": 28500, "top_hubs": ["Bandra West", "Powai", "Andheri West", "Lower Parel"]},
+            "Delhi": {"avg_rent_inr": 18000, "top_hubs": ["Hauz Khas", "Vasant Vihar", "DU North Campus", "Greater Kailash"]},
+            "Gurugram": {"avg_rent_inr": 21500, "top_hubs": ["DLF Cyber City", "Golf Course Road", "Sector 45"]},
+            "Pune": {"avg_rent_inr": 15200, "top_hubs": ["Koregaon Park", "Hinjewadi", "Viman Nagar"]},
+            "Hyderabad": {"avg_rent_inr": 16400, "top_hubs": ["Gachibowli", "Jubilee Hills", "HITEC City"]},
+            "Noida": {"avg_rent_inr": 13500, "top_hubs": ["Sector 62", "Sector 18", "Sector 126"]},
+            "Meerut": {"avg_rent_inr": 7800, "top_hubs": ["MIET Modipuram", "CCS University", "Shastri Nagar"]},
         },
     }

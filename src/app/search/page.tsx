@@ -3,7 +3,7 @@
 import React, { Suspense, useCallback, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowUpDown, LayoutGrid, Map as MapIcon, SlidersHorizontal, X } from "lucide-react";
-import type { PgGender, PgListingDTO, SearchFilters, SharingType } from "@/lib/types";
+import type { PgGender, PgListingDTO, PropertyType, SearchFilters, SharingType } from "@/lib/types";
 import { SearchBar } from "@/components/SearchBar";
 import { FilterSidebar } from "@/components/FilterSidebar";
 import { PgCard } from "@/components/PgCard";
@@ -14,6 +14,7 @@ function parseInitialFilters(sp: URLSearchParams): SearchFilters {
   return {
     q: sp.get("q") || undefined,
     city: sp.get("city") || "All",
+    propertyType: (sp.get("propertyType") as PropertyType) || "",
     gender: (sp.get("gender") as PgGender) || "",
     sharing: (sp.get("sharing") as SharingType) || "",
     minRent: sp.get("minRent") ? Number(sp.get("minRent")) : undefined,
@@ -49,6 +50,7 @@ function SearchContent() {
     const sp = new URLSearchParams();
     if (f.q) sp.set("q", f.q);
     if (f.city && f.city !== "All") sp.set("city", f.city);
+    if (f.propertyType) sp.set("propertyType", f.propertyType);
     if (f.gender) sp.set("gender", f.gender);
     if (f.sharing) sp.set("sharing", f.sharing);
     if (f.minRent) sp.set("minRent", String(f.minRent));
@@ -107,12 +109,14 @@ function SearchContent() {
           compact
           initialCity={filters.city || "All"}
           initialQuery={filters.q || ""}
+          initialPropertyType={filters.propertyType || ""}
           initialGender={filters.gender || ""}
-          onSearchSubmit={({ city, q, gender }) =>
+          onSearchSubmit={({ city, q, propertyType, gender }) =>
             updateFilters({
               ...filters,
               city,
               q: q || undefined,
+              propertyType: (propertyType as PropertyType) || "",
               gender: (gender as PgGender) || "",
             })
           }
@@ -122,12 +126,22 @@ function SearchContent() {
       {/* Results Toolbar */}
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
         <div>
-          <h1 className="text-base font-extrabold text-slate-900 sm:text-lg">
-            {loading ? "Searching PGs..." : `${pgs.length} Verified PGs`}
-            {filters.city && filters.city !== "All" ? ` in ${filters.city}` : " across Delhi NCR"}
+          <h1 className="text-base font-extrabold text-[#082220] sm:text-lg">
+            {loading
+              ? "Searching Verified Stays..."
+              : `${pgs.length} Verified ${
+                  filters.propertyType === "APARTMENT"
+                    ? "Apartments"
+                    : filters.propertyType === "INDEPENDENT_HOUSE"
+                    ? "Independent Houses"
+                    : filters.propertyType === "PG"
+                    ? "PGs & Co-Living"
+                    : "Stays & Homes"
+                }`}
+            {filters.city && filters.city !== "All" ? ` in ${filters.city}` : " across India"}
           </h1>
           <p className="text-xs text-slate-500">
-            Strictly Paying Guest accommodations • Listings verified by JustNest Admin
+            Field-verified PGs, Apartments &amp; Independent Houses • Zero Brokerage
           </p>
         </div>
 
@@ -269,7 +283,7 @@ function SearchContent() {
               onClick={() => setMobileFilterOpen(false)}
               className="mt-4 w-full rounded-xl bg-brand-500 py-3 text-sm font-bold text-white"
             >
-              Show {pgs.length} PGs
+              Show {pgs.length} Homes
             </button>
           </div>
         </div>

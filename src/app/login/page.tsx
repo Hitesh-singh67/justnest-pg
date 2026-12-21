@@ -26,14 +26,14 @@ function LoginContent() {
         <div className="flex flex-col justify-between bg-gradient-to-br from-[#0b3b38] via-[#0f5b55] to-[#134e4a] p-7 text-white md:col-span-5 sm:p-9">
           <div>
             <div className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-bold ring-1 ring-white/25">
-              <JustNestLogo className="h-5 w-5" /> JustNest • Delhi NCR PGs
+              <JustNestLogo className="h-5 w-5" /> JustNest • Pan-India Stays
             </div>
             <h1 className="mt-5 text-2xl font-extrabold leading-tight sm:text-3xl">
               Secure Access to Your JustNest Account.
             </h1>
             <p className="mt-3 text-sm text-teal-100">
-              Create your profile once with your mobile number, Gmail, Delhi NCR city, and a strong
-              password — then log in securely anytime.
+              Create your profile once with your mobile number, Gmail, city, and a strong
+              password — then explore PGs, Apartments &amp; Independent Houses anywhere in India.
             </p>
 
             <ul className="mt-6 space-y-3 text-xs font-medium text-teal-50">
@@ -47,13 +47,13 @@ function LoginContent() {
               </li>
               <li className="flex items-start gap-2">
                 <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#f4a261]" />
-                <span>100% Paying Guest listings across Delhi NCR only</span>
+                <span>Verified PGs, Apartments &amp; Independent Houses across India</span>
               </li>
             </ul>
           </div>
 
           <p className="mt-8 text-[11px] text-teal-200">
-            By continuing, you agree to JustNest&apos;s PG-only community guidelines.
+            By continuing, you agree to JustNest&apos;s verified community guidelines.
           </p>
         </div>
 

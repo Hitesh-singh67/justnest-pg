@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { getSessionUser, hasRole } from "@/lib/auth";
 import { createOwnerPgListing, getPgsByIds, listPublicPgs } from "@/lib/db";
 import { pgListingInputSchema, validateWithPythonService } from "@/lib/pg-validator";
-import type { PgGender, SearchFilters, SharingType } from "@/lib/types";
+import type { PgGender, PropertyType, SearchFilters, SharingType } from "@/lib/types";
 
 function parseBool(val: string | null): boolean | undefined {
   if (val === "true" || val === "1") return true;
@@ -24,6 +24,7 @@ export async function GET(req: Request) {
     const filters: SearchFilters = {
       q: searchParams.get("q") || undefined,
       city: searchParams.get("city") || undefined,
+      propertyType: (searchParams.get("propertyType") as PropertyType) || undefined,
       gender: (searchParams.get("gender") as PgGender) || undefined,
       sharing: (searchParams.get("sharing") as SharingType) || undefined,
       minRent: searchParams.get("minRent") ? Number(searchParams.get("minRent")) : undefined,
@@ -59,7 +60,7 @@ export async function POST(req: Request) {
     const user = await getSessionUser();
     if (!user || !hasRole(user, ["OWNER", "ADMIN"])) {
       return NextResponse.json(
-        { error: "Login as a PG Owner to submit a PG listing." },
+        { error: "Login as a Property Owner to submit a listing." },
         { status: 401 }
       );
     }
@@ -76,12 +77,12 @@ export async function POST(req: Request) {
       );
     }
 
-    // Strict PG-only policy check (also consults Python FastAPI service if running)
+    // Residential stays policy check (also consults Python FastAPI service if running)
     const policyCheck = await validateWithPythonService(parsed.data);
     if (!policyCheck.valid) {
       return NextResponse.json(
         {
-          error: policyCheck.errors[0] || "Listing violates JUST NOW PG-only policy.",
+          error: policyCheck.errors[0] || "Listing violates JustNest residential rental policy.",
           errors: policyCheck.errors,
         },
         { status: 422 }
@@ -93,7 +94,7 @@ export async function POST(req: Request) {
       {
         ok: true,
         pg: created,
-        message: "PG submitted! It will go live after Admin verification.",
+        message: "Property submitted! It will go live after Admin verification.",
       },
       { status: 201 }
     );

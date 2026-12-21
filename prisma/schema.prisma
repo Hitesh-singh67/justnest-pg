@@ -8,9 +8,9 @@ datasource db {
 }
 
 // ============================================================================
-// JUSTNEST — PG-ONLY PROPTECH PLATFORM SCHEMA
-// Strict Rule: Only Paying Guest (PG) accommodations are permitted.
-// No flats, plots, sales, or full-house rentals exist in this schema.
+// JUSTNEST — PAN-INDIA VERIFIED STAYS PROPTECH SCHEMA
+// Supports PGs, Co-Living, Apartments & Independent Houses across India.
+// Commercial spaces, raw land plots & property-for-sale ads are prohibited.
 // ============================================================================
 
 enum UserRole {
@@ -19,15 +19,18 @@ enum UserRole {
   ADMIN
 }
 
-// Locked to PG only at database enum level
 enum PropertyType {
   PG
+  APARTMENT
+  INDEPENDENT_HOUSE
 }
 
 enum PgGender {
   BOYS
   GIRLS
   CO_LIVING
+  FAMILY
+  ALL
 }
 
 enum SharingType {
@@ -35,6 +38,10 @@ enum SharingType {
   DOUBLE
   TRIPLE
   FOUR_PLUS
+  STUDIO
+  ONE_BHK
+  TWO_BHK
+  THREE_BHK
 }
 
 enum ListingStatus {
@@ -176,6 +183,7 @@ model PgListing {
   updatedAt               DateTime      @updatedAt
 
   @@index([city, status])
+  @@index([propertyType, status])
   @@index([gender, status])
   @@index([status, isFieldVerified])
   @@index([ownerId])

@@ -10,7 +10,7 @@ import {
 const prisma = new PrismaClient();
 
 async function main() {
-  console.log("Seeding JustNest PostgreSQL database with Delhi NCR PG data...");
+  console.log("Seeding JustNest PostgreSQL database with Pan-India PGs, Apartments & Independent Houses...");
 
   for (const user of SAMPLE_USERS) {
     await prisma.user.upsert({
@@ -49,7 +49,7 @@ async function main() {
         slug: pg.slug,
         title: pg.title,
         description: pg.description,
-        propertyType: "PG",
+        propertyType: pg.propertyType || "PG",
         gender: pg.gender,
         city: pg.city,
         locality: pg.locality,

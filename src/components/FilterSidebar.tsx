@@ -3,7 +3,7 @@
 import React from "react";
 import { RotateCcw, ShieldCheck, SlidersHorizontal } from "lucide-react";
 import { POPULAR_LANDMARKS } from "@/lib/geo";
-import type { PgGender, SearchFilters, SharingType } from "@/lib/types";
+import type { PgGender, PropertyType, SearchFilters, SharingType } from "@/lib/types";
 
 interface Props {
   filters: SearchFilters;
@@ -25,30 +25,67 @@ export function FilterSidebar({ filters, onChange, onReset }: Props) {
   );
 
   return (
-    <aside className="space-y-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-      <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+    <aside className="space-y-5 rounded-3xl border border-stone-200/90 bg-white p-5 shadow-sm">
+      <div className="flex items-center justify-between border-b border-stone-100 pb-3">
         <div className="flex items-center gap-2">
           <SlidersHorizontal className="h-4 w-4 text-brand-500" />
-          <h2 className="text-sm font-bold text-slate-900">PG Filters</h2>
+          <h2 className="text-sm font-extrabold text-[#082220]">Smart Filters</h2>
         </div>
         <button
           type="button"
           onClick={onReset}
-          className="inline-flex items-center gap-1 text-xs font-semibold text-brand-600 hover:text-brand-700"
+          className="inline-flex items-center gap-1 text-xs font-bold text-brand-600 hover:text-brand-700"
         >
           <RotateCcw className="h-3 w-3" /> Reset All
         </button>
       </div>
 
-      {/* Gender / PG Type */}
+      {/* Property Category */}
       <div>
-        <p className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-500">PG Type</p>
+        <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+          Property Category
+        </p>
+        <div className="grid grid-cols-2 gap-1.5">
+          {(
+            [
+              { val: "", label: "All Types" },
+              { val: "PG", label: "PG & Co-Living" },
+              { val: "APARTMENT", label: "Apartments" },
+              { val: "INDEPENDENT_HOUSE", label: "Indep. Houses" },
+            ] as Array<{ val: PropertyType | ""; label: string }>
+          ).map((item) => {
+            const active = (filters.propertyType || "") === item.val;
+            return (
+              <button
+                key={item.label}
+                type="button"
+                onClick={() => update("propertyType", item.val)}
+                className={`rounded-xl border px-2.5 py-2 text-xs font-bold transition ${
+                  active
+                    ? "border-[#082220] bg-[#082220] text-white"
+                    : "border-stone-200 text-slate-600 hover:bg-stone-50"
+                }`}
+              >
+                {item.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Occupant Preference */}
+      <div>
+        <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+          Ideal For
+        </p>
         <div className="grid grid-cols-3 gap-1.5">
           {(
             [
               { val: "BOYS", label: "Boys" },
               { val: "GIRLS", label: "Girls" },
               { val: "CO_LIVING", label: "Co-Living" },
+              { val: "FAMILY", label: "Family" },
+              { val: "ALL", label: "Anyone" },
             ] as Array<{ val: PgGender; label: string }>
           ).map((item) => {
             const active = filters.gender === item.val;
@@ -60,7 +97,7 @@ export function FilterSidebar({ filters, onChange, onReset }: Props) {
                 className={`rounded-xl border px-2 py-2 text-xs font-semibold transition ${
                   active
                     ? "border-brand-500 bg-brand-50 text-brand-700"
-                    : "border-slate-200 text-slate-600 hover:bg-slate-50"
+                    : "border-stone-200 text-slate-600 hover:bg-stone-50"
                 }`}
               >
                 {item.label}
@@ -70,16 +107,22 @@ export function FilterSidebar({ filters, onChange, onReset }: Props) {
         </div>
       </div>
 
-      {/* Sharing Type */}
+      {/* Sharing / Unit Config */}
       <div>
-        <p className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-500">Sharing</p>
+        <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+          Room / BHK Configuration
+        </p>
         <div className="grid grid-cols-2 gap-1.5">
           {(
             [
-              { val: "SINGLE", label: "Single" },
+              { val: "SINGLE", label: "Single Room" },
               { val: "DOUBLE", label: "Double" },
               { val: "TRIPLE", label: "Triple" },
               { val: "FOUR_PLUS", label: "4+ Sharing" },
+              { val: "STUDIO", label: "Studio" },
+              { val: "ONE_BHK", label: "1 BHK" },
+              { val: "TWO_BHK", label: "2 BHK" },
+              { val: "THREE_BHK", label: "3 BHK+" },
             ] as Array<{ val: SharingType; label: string }>
           ).map((item) => {
             const active = filters.sharing === item.val;
@@ -91,7 +134,7 @@ export function FilterSidebar({ filters, onChange, onReset }: Props) {
                 className={`rounded-xl border px-2.5 py-2 text-xs font-semibold transition ${
                   active
                     ? "border-brand-500 bg-brand-50 text-brand-700"
-                    : "border-slate-200 text-slate-600 hover:bg-slate-50"
+                    : "border-stone-200 text-slate-600 hover:bg-stone-50"
                 }`}
               >
                 {item.label}
@@ -104,17 +147,19 @@ export function FilterSidebar({ filters, onChange, onReset }: Props) {
       {/* Budget Range */}
       <div>
         <div className="mb-2 flex items-center justify-between">
-          <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Monthly Budget</p>
+          <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+            Monthly Budget
+          </p>
           <span className="text-xs font-bold text-brand-600">
-            Up to ₹{(filters.maxRent ?? 25000).toLocaleString("en-IN")}
+            Up to ₹{(filters.maxRent ?? 120000).toLocaleString("en-IN")}
           </span>
         </div>
         <input
           type="range"
           min={4000}
-          max={25000}
-          step={500}
-          value={filters.maxRent ?? 25000}
+          max={120000}
+          step={1000}
+          value={filters.maxRent ?? 120000}
           onChange={(e) => update("maxRent", Number(e.target.value))}
           className="w-full accent-brand-500"
         />
@@ -124,27 +169,27 @@ export function FilterSidebar({ filters, onChange, onReset }: Props) {
             placeholder="Min ₹"
             value={filters.minRent ?? ""}
             onChange={(e) => update("minRent", e.target.value ? Number(e.target.value) : undefined)}
-            className="w-full rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs outline-none focus:border-brand-500"
+            className="w-full rounded-xl border border-stone-200 px-2.5 py-1.5 text-xs outline-none focus:border-brand-500"
           />
           <input
             type="number"
             placeholder="Max ₹"
             value={filters.maxRent ?? ""}
             onChange={(e) => update("maxRent", e.target.value ? Number(e.target.value) : undefined)}
-            className="w-full rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs outline-none focus:border-brand-500"
+            className="w-full rounded-xl border border-stone-200 px-2.5 py-1.5 text-xs outline-none focus:border-brand-500"
           />
         </div>
       </div>
 
-      {/* Distance from College or Office */}
+      {/* Distance from Hub / Metro / College */}
       <div>
-        <p className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-500">
-          Distance from College / Office
+        <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+          Distance to Hub / Metro / College
         </p>
         <select
           value={filters.landmark || ""}
           onChange={(e) => update("landmark", e.target.value || undefined)}
-          className="mb-2 w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs font-medium text-slate-800 outline-none focus:border-brand-500"
+          className="mb-2 w-full rounded-xl border border-stone-200 bg-stone-50 px-2.5 py-2 text-xs font-medium text-slate-800 outline-none focus:border-brand-500"
         >
           <option value="">Nearest Default Landmark</option>
           {landmarks.map((l) => (
@@ -164,7 +209,7 @@ export function FilterSidebar({ filters, onChange, onReset }: Props) {
                 className={`rounded-lg border py-1.5 text-[11px] font-semibold ${
                   active
                     ? "border-brand-500 bg-brand-50 text-brand-700"
-                    : "border-slate-200 text-slate-600 hover:bg-slate-50"
+                    : "border-stone-200 text-slate-600 hover:bg-stone-50"
                 }`}
               >
                 {km ? `≤ ${km} km` : "Any"}
@@ -174,15 +219,17 @@ export function FilterSidebar({ filters, onChange, onReset }: Props) {
         </div>
       </div>
 
-      {/* Curfew Time */}
+      {/* Curfew / Access */}
       <div>
-        <p className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-500">Curfew Time</p>
+        <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+          Gate / Access Timing
+        </p>
         <select
           value={filters.curfew || "Any"}
           onChange={(e) => update("curfew", e.target.value)}
-          className="w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs font-medium text-slate-800 outline-none focus:border-brand-500"
+          className="w-full rounded-xl border border-stone-200 bg-stone-50 px-2.5 py-2 text-xs font-medium text-slate-800 outline-none focus:border-brand-500"
         >
-          <option value="Any">Any Curfew</option>
+          <option value="Any">Any Timing</option>
           <option value="No Curfew">No Curfew (24x7 Access)</option>
           <option value="10:00 PM">10:00 PM or later</option>
           <option value="10:30 PM">10:30 PM or later</option>
@@ -192,27 +239,27 @@ export function FilterSidebar({ filters, onChange, onReset }: Props) {
 
       {/* Amenities & Verification */}
       <div>
-        <p className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-500">
+        <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-slate-500">
           Amenities &amp; Trust
         </p>
         <div className="space-y-2">
           {(
             [
-              { key: "foodIncluded", label: "Food Included (Meals)" },
-              { key: "ac", label: "AC Rooms" },
+              { key: "foodIncluded", label: "Meals / Tiffin Included" },
+              { key: "ac", label: "Air Conditioning (AC)" },
               { key: "wifi", label: "High-Speed WiFi" },
               { key: "attachedWashroom", label: "Attached Washroom" },
               { key: "laundry", label: "Laundry Service" },
-              { key: "parking", label: "Two-Wheeler / Car Parking" },
-              { key: "availableNow", label: "Available Now (Vacant Beds)" },
-              { key: "verifiedOnly", label: "Field Verified PGs Only", icon: ShieldCheck },
+              { key: "parking", label: "Parking Available" },
+              { key: "availableNow", label: "Ready to Move Now" },
+              { key: "verifiedOnly", label: "Field Verified Only", icon: ShieldCheck },
             ] as const
           ).map((item) => {
             const checked = Boolean(filters[item.key]);
             return (
               <label
                 key={item.key}
-                className="flex cursor-pointer items-center justify-between rounded-xl border border-slate-100 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                className="flex cursor-pointer items-center justify-between rounded-xl border border-stone-100 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-stone-50"
               >
                 <span className="flex items-center gap-1.5">
                   {"icon" in item && item.icon && <item.icon className="h-3.5 w-3.5 text-emerald-600" />}

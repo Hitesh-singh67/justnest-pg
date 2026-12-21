@@ -1,29 +1,35 @@
 import re
-from typing import List, Optional
+from typing import List
 from pydantic import BaseModel, Field
 
-DELHI_NCR_CITIES = [
+POPULAR_INDIAN_CITIES = [
+    "Bengaluru",
+    "Mumbai",
     "Delhi",
     "Gurugram",
     "Noida",
+    "Pune",
+    "Hyderabad",
+    "Chennai",
+    "Kolkata",
+    "Jaipur",
     "Greater Noida",
     "Ghaziabad",
     "Faridabad",
     "Meerut",
+    "Chandigarh",
+    "Ahmedabad",
+    "Lucknow",
+    "Indore",
 ]
 
-FORBIDDEN_NON_PG_PATTERNS = [
-    (r"\b[1-5]\s*bhk\b", "BHK apartments/flats are not allowed on JustNest (PGs only)"),
-    (r"\bflat(s)?\b", "Flats are not allowed on JustNest (PGs only)"),
-    (r"\bapartment(s)?\b", "Apartments are not allowed on JustNest (PGs only)"),
-    (r"\bplot(s)?\b", "Plots are not allowed on JustNest (PGs only)"),
-    (r"\bvilla(s)?\b", "Villas are not allowed on JustNest (PGs only)"),
-    (r"\bduplex\b", "Duplex homes are not allowed on JustNest (PGs only)"),
-    (r"\bfull[\s-]*house\b", "Full-house rentals are not allowed on JustNest (PGs only)"),
-    (r"\bindependent[\s-]*house\b", "Independent house rentals are not allowed on JustNest (PGs only)"),
-    (r"\bfor\s+sale\b", "Property sales are not allowed on JustNest (PGs only)"),
-    (r"\bbuy\s+(home|house|flat|plot)\b", "Property sales are not allowed on JustNest (PGs only)"),
-    (r"\bcommercial\s+space\b", "Commercial spaces are not allowed on JustNest (PGs only)"),
+ALLOWED_PROPERTY_TYPES = {"PG", "APARTMENT", "INDEPENDENT_HOUSE"}
+
+FORBIDDEN_NON_RENTAL_PATTERNS = [
+    (r"\bopen\s+plot(s)?\b|\bresidential\s+plot(s)?\b|\bland\s+for\s+sale\b", "Plots and raw land are not allowed on JustNest"),
+    (r"\bfor\s+sale\b", "Outright property sales are not allowed on JustNest (rental stays only)"),
+    (r"\bbuy\s+(home|house|flat|plot|apartment|villa)\b", "Property buy/sell listings are not allowed on JustNest"),
+    (r"\bcommercial\s+(space|office|shop|showroom)\b", "Commercial spaces are not allowed on JustNest"),
 ]
 
 
@@ -36,7 +42,7 @@ class SharingValidationItem(BaseModel):
 
 class PgValidationRequest(BaseModel):
     property_type: str = "PG"
-    city: str = "Gurugram"
+    city: str = "Bengaluru"
     title: str
     description: str
     pg_only_confirmed: bool = True
@@ -53,33 +59,35 @@ def validate_pg_listing(payload: PgValidationRequest) -> PgValidationResponse:
     errors: List[str] = []
     warnings: List[str] = []
 
-    if payload.property_type.strip().upper() != "PG":
-        errors.append("Property type must strictly be 'PG'. Flats, plots, sales, and full-house rentals are prohibited.")
-
-    if payload.city.strip().lower() not in {c.lower() for c in DELHI_NCR_CITIES}:
+    prop_type = payload.property_type.strip().upper()
+    if prop_type not in ALLOWED_PROPERTY_TYPES:
         errors.append(
-            f"City '{payload.city}' is outside Delhi NCR. Only Delhi NCR cities ({', '.join(DELHI_NCR_CITIES)}) are supported."
+            "Property type must be PG, APARTMENT, or INDEPENDENT_HOUSE. Plots, sales, and commercial spaces are prohibited."
         )
 
+    city_clean = payload.city.strip()
+    if len(city_clean) < 2 or not re.match(r"^[A-Za-z][A-Za-z\s.\-()]{1,59}$", city_clean):
+        errors.append(f"'{payload.city}' is not a valid Indian city name.")
+
     if not payload.pg_only_confirmed:
-        errors.append("Owner must confirm this is strictly a Paying Guest (PG) accommodation.")
+        errors.append("Owner must confirm compliance with JustNest residential rental policy.")
 
     combined_text = f"{payload.title} {payload.description}".lower()
-    for pattern, reason in FORBIDDEN_NON_PG_PATTERNS:
+    for pattern, reason in FORBIDDEN_NON_RENTAL_PATTERNS:
         if re.search(pattern, combined_text, re.IGNORECASE):
             errors.append(reason)
 
     if not payload.sharing_options:
-        errors.append("At least one PG bed/sharing option (Single, Double, Triple, or 4+ Sharing) is required.")
+        errors.append("At least one room, sharing, or BHK unit configuration is required.")
     else:
         for opt in payload.sharing_options:
             if opt.available_beds > opt.total_beds:
                 errors.append(
-                    f"{opt.sharing_type}: available beds ({opt.available_beds}) cannot exceed total beds ({opt.total_beds})."
+                    f"{opt.sharing_type}: available beds/units ({opt.available_beds}) cannot exceed total ({opt.total_beds})."
                 )
-            if opt.monthly_rent < 2000 or opt.monthly_rent > 80000:
+            if opt.monthly_rent < 1500 or opt.monthly_rent > 350000:
                 warnings.append(
-                    f"{opt.sharing_type}: monthly rent INR {opt.monthly_rent} looks unusual for a Delhi NCR PG."
+                    f"{opt.sharing_type}: monthly rent INR {opt.monthly_rent} looks unusual."
                 )
 
     return PgValidationResponse(valid=len(errors) == 0, errors=errors, warnings=warnings)

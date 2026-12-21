@@ -18,47 +18,56 @@ def test_accepts_valid_pg_listing():
     assert res.errors == []
 
 
-def test_rejects_non_delhi_ncr_city():
-    req = PgValidationRequest(
-        property_type="PG",
+def test_accepts_pan_india_apartment_and_independent_house():
+    apt = PgValidationRequest(
+        property_type="APARTMENT",
+        city="Bengaluru",
+        title="Verdant 2BHK Designer Apartment in Indiranagar",
+        description="Sunlit furnished 2BHK apartment near 100ft Road Metro with modular kitchen.",
+        pg_only_confirmed=True,
+        sharing_options=[
+            SharingValidationItem(sharing_type="TWO_BHK", monthly_rent=38000, total_beds=2, available_beds=1)
+        ],
+    )
+    house = PgValidationRequest(
+        property_type="INDEPENDENT_HOUSE",
         city="Mumbai",
-        title="Andheri Boys PG",
-        description="Clean PG rooms with WiFi and meals.",
+        title="Sea-Breeze Independent House & Villa in Bandra West",
+        description="Private garden independent house with 3 bedrooms and terrace lounge.",
         pg_only_confirmed=True,
         sharing_options=[
-            SharingValidationItem(sharing_type="DOUBLE", monthly_rent=12500, total_beds=10, available_beds=2)
+            SharingValidationItem(sharing_type="THREE_BHK", monthly_rent=85000, total_beds=1, available_beds=1)
         ],
     )
-    res = validate_pg_listing(req)
-    assert res.valid is False
-    assert any("Delhi NCR" in err for err in res.errors)
+    assert validate_pg_listing(apt).valid is True
+    assert validate_pg_listing(house).valid is True
 
 
-def test_rejects_flat_or_bhk_or_sale():
+def test_rejects_sale_or_commercial_or_plot():
     req = PgValidationRequest(
-        property_type="PG",
-        city="Gurugram",
-        title="Spacious 2BHK Flat for Rent near Cyber City",
-        description="Full house available for family or bachelors.",
+        property_type="APARTMENT",
+        city="Pune",
+        title="Luxury Apartment for Sale in Koregaon Park",
+        description="Prime commercial space and open plot available immediately.",
         pg_only_confirmed=True,
         sharing_options=[
-            SharingValidationItem(sharing_type="SINGLE", monthly_rent=18000, total_beds=2, available_beds=2)
+            SharingValidationItem(sharing_type="TWO_BHK", monthly_rent=28000, total_beds=1, available_beds=1)
         ],
     )
     res = validate_pg_listing(req)
     assert res.valid is False
-    assert any("BHK" in err or "Flat" in err or "Full-house" in err for err in res.errors)
+    assert any("sale" in err.lower() or "commercial" in err.lower() or "plot" in err.lower() for err in res.errors)
 
 
 def test_rejects_invalid_property_type():
     req = PgValidationRequest(
-        property_type="FLAT",
+        property_type="PLOT",
         city="Noida",
-        title="Nice Room",
-        description="Clean stay",
+        title="Corner Residential Plot",
+        description="Clean gated land",
         pg_only_confirmed=True,
         sharing_options=[
-            SharingValidationItem(sharing_type="DOUBLE", monthly_rent=8000, total_beds=10, available_beds=2)
+            SharingValidationItem(sharing_type="SINGLE", monthly_rent=8000, total_beds=1, available_beds=1)
         ],
     )
     res = validate_pg_listing(req)
@@ -66,7 +75,6 @@ def test_rejects_invalid_property_type():
 
 
 def test_haversine_meerut_distance():
-    # MIET Modipuram to CCS University ~ 12 km
     dist = haversine_km(29.0715, 77.6416, 28.9708, 77.7412)
     assert 12.0 <= dist <= 17.0
     assert estimate_walk_minutes(1.0) == 13

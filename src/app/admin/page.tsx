@@ -99,8 +99,8 @@ export default function AdminPanelPage() {
           <ShieldAlert className="mx-auto h-12 w-12 text-brand-500" />
           <h1 className="mt-4 text-2xl font-extrabold text-slate-900">JustNest Admin Panel</h1>
           <p className="mt-2 text-sm text-slate-600">
-            Verify that every listing is strictly a PG, approve pending listings to go live, and
-            moderate tenant reports.
+            Verify residential property listings (PGs, Apartments &amp; Independent Houses), approve
+            pending homes to go live, and moderate tenant reports.
           </p>
           <button
             type="button"
@@ -123,7 +123,7 @@ export default function AdminPanelPage() {
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
       <div className="mb-6">
         <p className="text-xs font-bold uppercase tracking-wider text-emerald-600">
-          Trust &amp; PG-Only Governance
+          Trust &amp; Verification Governance
         </p>
         <h1 className="text-2xl font-extrabold text-slate-900">Admin Verification &amp; Reports</h1>
       </div>
@@ -135,7 +135,7 @@ export default function AdminPanelPage() {
           <p className="mt-1 text-2xl font-extrabold text-amber-900">{pendingListings.length}</p>
         </div>
         <div className="rounded-2xl border border-emerald-200 bg-emerald-50/50 p-4">
-          <p className="text-xs font-semibold text-emerald-800">Live Verified PGs</p>
+          <p className="text-xs font-semibold text-emerald-800">Live Verified Homes</p>
           <p className="mt-1 text-2xl font-extrabold text-emerald-900">
             {listings.filter((l) => l.status === "LIVE").length}
           </p>

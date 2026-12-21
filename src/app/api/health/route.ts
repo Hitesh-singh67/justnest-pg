@@ -30,8 +30,9 @@ export async function GET() {
     {
       ok: !dbError,
       brand: "JustNest",
-      region: "Delhi NCR",
-      pgOnlyPolicy: true,
+      region: "Pan-India",
+      supportedPropertyTypes: ["PG", "APARTMENT", "INDEPENDENT_HOUSE"],
+      pgOnlyPolicy: false,
       postgresConnected,
       dataMode: postgresConnected ? "postgresql" : "local_json_fallback",
       dbError,

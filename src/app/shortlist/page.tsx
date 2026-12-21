@@ -64,7 +64,7 @@ export default function ShortlistPage() {
           href="/search"
           className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50"
         >
-          Explore More PGs
+          Explore More Homes
         </Link>
       </div>
 
@@ -75,8 +75,8 @@ export default function ShortlistPage() {
             Login to view your Shortlist &amp; Scheduled Visits
           </h2>
           <p className="mx-auto mt-1 max-w-md text-sm text-slate-500">
-            Sync your favourite Delhi NCR PGs, unlock owner phone numbers, and track when owners
-            confirm your visit requests.
+            Sync your favourite PGs, Apartments &amp; Independent Houses across India, unlock owner
+            phone numbers, and track your visit requests.
           </p>
           <button
             type="button"
@@ -100,7 +100,7 @@ export default function ShortlistPage() {
                   : "bg-white text-slate-600 ring-1 ring-slate-200"
               }`}
             >
-              <Heart className="h-3.5 w-3.5" /> Shortlisted PGs ({pgs.length})
+              <Heart className="h-3.5 w-3.5" /> Shortlisted Homes ({pgs.length})
             </button>
             <button
               type="button"

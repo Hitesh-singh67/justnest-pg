@@ -80,7 +80,7 @@ export function BookVisitModal({
           <div className="flex items-center gap-2">
             <CalendarCheck className="h-5 w-5" />
             <div>
-              <h3 className="text-base font-bold">Schedule a PG Visit</h3>
+              <h3 className="text-base font-bold">Schedule a Property Visit</h3>
               <p className="text-xs text-brand-100 line-clamp-1">{pg.title}</p>
             </div>
           </div>
@@ -127,7 +127,7 @@ export function BookVisitModal({
 
               <div>
                 <label className="mb-1 block text-xs font-bold uppercase text-slate-500">
-                  Preferred Sharing Type
+                  Preferred Room / Unit Option
                 </label>
                 <select
                   value={sharingType}
@@ -136,7 +136,7 @@ export function BookVisitModal({
                 >
                   {pg.sharingOptions.map((opt) => (
                     <option key={opt.id} value={opt.sharingType}>
-                      {opt.sharingType.replace("_", " ")} — ₹{opt.monthlyRent.toLocaleString("en-IN")}/mo ({opt.availableBeds} beds left)
+                      {opt.sharingType.replace("_", " ")} — ₹{opt.monthlyRent.toLocaleString("en-IN")}/mo ({opt.availableBeds} available)
                     </option>
                   ))}
                 </select>

@@ -45,13 +45,30 @@ function CompareContent() {
 
   const rows: Array<{ label: string; render: (pg: PgListingDTO) => React.ReactNode }> = [
     {
+      label: "Property Category",
+      render: (pg) =>
+        pg.propertyType === "APARTMENT"
+          ? "Apartment / Flat"
+          : pg.propertyType === "INDEPENDENT_HOUSE"
+          ? "Independent House"
+          : "PG & Co-Living",
+    },
+    {
       label: "City & Locality",
       render: (pg) => `${pg.locality}, ${pg.city}`,
     },
     {
-      label: "PG Type",
+      label: "Preferred Residents",
       render: (pg) =>
-        pg.gender === "BOYS" ? "Boys PG" : pg.gender === "GIRLS" ? "Girls PG" : "Co-Living PG",
+        pg.gender === "BOYS"
+          ? "Boys / Men"
+          : pg.gender === "GIRLS"
+          ? "Girls / Women"
+          : pg.gender === "CO_LIVING"
+          ? "Co-Living"
+          : pg.gender === "FAMILY"
+          ? "Family / Pros"
+          : "Anyone",
     },
     {
       label: "Starting Rent",

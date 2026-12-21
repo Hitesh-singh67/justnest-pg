@@ -16,7 +16,7 @@ import {
   ShieldCheck,
   User,
 } from "lucide-react";
-import { DELHI_NCR_CITIES } from "@/lib/geo";
+import { POPULAR_INDIAN_CITIES } from "@/lib/geo";
 import type { SessionUser, UserRole } from "@/lib/types";
 
 interface AuthFormProps {
@@ -70,7 +70,7 @@ export function AuthForm({
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
-  const [city, setCity] = useState<string>("Gurugram");
+  const [city, setCity] = useState<string>("Bengaluru");
   const [occupation, setOccupation] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -614,7 +614,7 @@ export function AuthForm({
 
               <div>
                 <label className="mb-1 block text-xs font-bold text-slate-700">
-                  City (Delhi NCR) *
+                  City (India) *
                 </label>
                 <div className="flex items-center rounded-xl border border-slate-300 bg-white px-2.5 focus-within:border-brand-500">
                   <MapPin className="mr-1.5 h-3.5 w-3.5 text-slate-400" />
@@ -623,7 +623,7 @@ export function AuthForm({
                     onChange={(e) => setCity(e.target.value)}
                     className="w-full bg-transparent py-2 text-xs font-semibold text-slate-800 outline-none"
                   >
-                    {DELHI_NCR_CITIES.map((c) => (
+                    {POPULAR_INDIAN_CITIES.map((c) => (
                       <option key={c} value={c}>
                         {c}
                       </option>

@@ -38,10 +38,10 @@ export async function PATCH(
 
     if (body.title || body.description) {
       const check = validatePgOnlyContent({
-        propertyType: "PG",
+        propertyType: body.propertyType || "PG",
         pgOnlyConfirmed: true,
-        title: body.title || "PG Accommodation",
-        description: body.description || "Verified PG accommodation with beds",
+        title: body.title || "Verified Stay",
+        description: body.description || "Verified residential stay listing on JustNest",
         sharingOptions: body.sharingOptions || [{ sharingType: "DOUBLE", totalBeds: 1, availableBeds: 1 }],
       });
       if (!check.valid) {

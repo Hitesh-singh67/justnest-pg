@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getSessionCookieConfig, isValidIndianPhone, normalizeIndianPhone, signSessionToken } from "@/lib/auth";
 import { verifyOtpAndGetUser } from "@/lib/db";
-import { isDelhiNcrCity } from "@/lib/geo";
+import { isValidIndianCity } from "@/lib/geo";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import type { UserRole } from "@/lib/types";
 
@@ -34,9 +34,9 @@ export async function POST(req: Request) {
     if (!body.code || !/^\d{6}$/.test(body.code.trim())) {
       return NextResponse.json({ error: "Enter the 6-digit OTP." }, { status: 400 });
     }
-    if (body.city && !isDelhiNcrCity(body.city)) {
+    if (body.city && !isValidIndianCity(body.city)) {
       return NextResponse.json(
-        { error: "Please choose a city in the Delhi NCR region." },
+        { error: "Please enter a valid Indian city name." },
         { status: 400 }
       );
     }
