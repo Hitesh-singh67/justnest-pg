@@ -174,7 +174,7 @@ export function PgMap({
   }, [apiKey, leafletLoaded, pgs, activePgId, selectedPg, onSelectPg]);
 
   return (
-    <div className={`relative overflow-hidden rounded-3xl border border-indigo-100 bg-slate-100 shadow-lg ${heightClass}`}>
+    <div className={`relative isolate overflow-hidden rounded-3xl border border-indigo-100 bg-slate-100 shadow-lg ${heightClass}`}>
       <div className="flex items-center justify-between border-b border-indigo-950/20 bg-gradient-to-r from-[#0f172a] to-[#1e1b4b] px-4 py-2.5 text-white">
         <span className="flex items-center gap-1.5 text-xs font-bold">
           <MapPin className="h-3.5 w-3.5 text-amber-300" /> Interactive Location Map
