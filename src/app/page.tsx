@@ -4,32 +4,68 @@ import {
   Award,
   Building2,
   CheckCircle2,
-  Compass,
   GitCompareArrows,
   Home,
   MapPin,
   ShieldCheck,
   Sparkles,
+  Star,
   Users,
 } from "lucide-react";
 import { getSessionUser } from "@/lib/auth";
 import { listPublicPgs } from "@/lib/db";
 import { INDIAN_CITY_METADATA } from "@/lib/geo";
 import { SearchBar } from "@/components/SearchBar";
-import { PgCard } from "@/components/PgCard";
+import { HomeShowcaseClient } from "@/components/HomeShowcaseClient";
 
 export const dynamic = "force-dynamic";
 
-const FEATURED_CITIES = [
-  "Bengaluru",
-  "Mumbai",
-  "Delhi",
-  "Gurugram",
-  "Pune",
-  "Hyderabad",
-  "Noida",
-  "Jaipur",
-  "Meerut",
+const CITY_GALLERY: Array<{ city: string; image: string; tagline: string }> = [
+  {
+    city: "Bengaluru",
+    image: "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=900&q=80",
+    tagline: "Indiranagar • Koramangala • Whitefield",
+  },
+  {
+    city: "Mumbai",
+    image: "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=900&q=80",
+    tagline: "Bandra West • Powai • BKC",
+  },
+  {
+    city: "Delhi",
+    image: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=900&q=80",
+    tagline: "Hauz Khas • North Campus • GK",
+  },
+  {
+    city: "Gurugram",
+    image: "https://images.unsplash.com/photo-1560448075-bb485b067938?auto=format&fit=crop&w=900&q=80",
+    tagline: "DLF Cyber City • Golf Course Rd",
+  },
+  {
+    city: "Pune",
+    image: "https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&w=900&q=80",
+    tagline: "Koregaon Park • Hinjewadi • Baner",
+  },
+  {
+    city: "Hyderabad",
+    image: "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=900&q=80",
+    tagline: "Jubilee Hills • Gachibowli • HITEC",
+  },
+  {
+    city: "Jaipur",
+    image: "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=900&q=80",
+    tagline: "Vaishali Nagar • C-Scheme • Malviya",
+  },
+  {
+    city: "Noida",
+    image: "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=900&q=80",
+    tagline: "Sector 62 • Sector 18 • Expressway",
+  },
+  {
+    city: "Meerut",
+    image: "https://images.unsplash.com/photo-1555854877-bab0e564b8d5?auto=format&fit=crop&w=900&q=80",
+    tagline: "Modipuram • CCSU • Saket",
+  },
 ];
 
 export default async function HomePage() {
@@ -39,16 +75,12 @@ export default async function HomePage() {
   const pgCount = pgs.filter((p) => p.propertyType === "PG").length;
   const aptCount = pgs.filter((p) => p.propertyType === "APARTMENT").length;
   const houseCount = pgs.filter((p) => p.propertyType === "INDEPENDENT_HOUSE").length;
-
-  // Mix verified Apartments, Independent Houses, and flagship PGs right in Featured
-  const verifiedAll = pgs.filter((p) => p.isFieldVerified);
-  const featured = [
-    ...verifiedAll.filter((p) => p.propertyType === "APARTMENT").slice(0, 2),
-    ...verifiedAll.filter((p) => p.propertyType === "INDEPENDENT_HOUSE").slice(0, 2),
-    ...verifiedAll.filter((p) => p.propertyType === "PG").slice(0, 2),
-  ].slice(0, 6);
-
   const totalAvailableUnits = pgs.reduce((sum, p) => sum + p.totalAvailableBeds, 0);
+
+  const spotlight =
+    pgs.find((p) => p.propertyType === "APARTMENT" && p.isFieldVerified) ||
+    pgs.find((p) => p.isFieldVerified) ||
+    pgs[0];
 
   const quickCollections = [
     { label: "PGs & Co-Living", href: "/search?propertyType=PG" },
@@ -56,36 +88,36 @@ export default async function HomePage() {
     { label: "Independent Houses", href: "/search?propertyType=INDEPENDENT_HOUSE" },
     { label: "Girls Safe-Stay", href: "/search?gender=GIRLS" },
     { label: "2 BHK Homes", href: "/search?sharing=TWO_BHK" },
-    { label: "Zero Curfew", href: "/search?curfew=No%20Curfew" },
+    { label: "24x7 Access", href: "/search?curfew=No%20Curfew" },
   ];
 
   const categories = [
     {
       type: "PG",
       title: "PGs & Co-Living Suites",
-      subtitle: "Chef meals, fiber WiFi, housekeeping & zero-brokerage private/shared rooms.",
+      subtitle: "Chef meals, fiber WiFi, housekeeping & zero-brokerage private or shared rooms.",
       count: pgCount,
       minRent: Math.min(...pgs.filter((p) => p.propertyType === "PG").map((p) => p.startingRent), 5500),
       href: "/search?propertyType=PG",
       icon: Users,
-      accent: "from-emerald-500/15 to-teal-500/5 border-teal-200/80 text-brand-700",
-      pill: "Student & Tech Favorite",
+      badge: "Students & Young Pros",
+      img: "https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&w=900&q=80",
     },
     {
       type: "APARTMENT",
-      title: "Apartments & Studios",
-      subtitle: "Curated Studio, 1 BHK & 2 BHK flats with modern kitchens near metro hubs.",
+      title: "Designer Apartments",
+      subtitle: "Move-in ready Studio, 1 BHK & 2 BHK apartments near metro & tech parks.",
       count: aptCount,
       minRent: Math.min(...pgs.filter((p) => p.propertyType === "APARTMENT").map((p) => p.startingRent), 26000),
       href: "/search?propertyType=APARTMENT",
       icon: Building2,
-      accent: "from-indigo-500/15 to-slate-500/5 border-indigo-200/80 text-indigo-800",
-      pill: "Move-In Ready Homes",
+      badge: "Furnished Flats",
+      img: "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=900&q=80",
     },
     {
       type: "INDEPENDENT_HOUSE",
       title: "Independent Houses & Villas",
-      subtitle: "Private gardens, terrace lounges, multi-car garages & serene family living.",
+      subtitle: "Private gardens, terrace lounges, multi-car garages & spacious family living.",
       count: houseCount,
       minRent: Math.min(
         ...pgs.filter((p) => p.propertyType === "INDEPENDENT_HOUSE").map((p) => p.startingRent),
@@ -93,41 +125,49 @@ export default async function HomePage() {
       ),
       href: "/search?propertyType=INDEPENDENT_HOUSE",
       icon: Home,
-      accent: "from-amber-500/20 to-orange-500/5 border-amber-200/80 text-amber-900",
-      pill: "Signature Estates",
+      badge: "Signature Villas",
+      img: "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=900&q=80",
     },
   ];
 
   return (
     <div>
-      {/* Architectural Dark Emerald-Obsidian Luxury Hero */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-[#051816] via-[#092b28] to-[#0d4d46] pb-20 pt-10 text-white sm:pb-24 sm:pt-14">
-        <div className="bg-arch-grid pointer-events-none absolute inset-0 opacity-70" />
-        <div className="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-[#e8b86d]/18 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-24 left-6 h-80 w-80 rounded-full bg-teal-400/15 blur-3xl" />
+      {/* Full-Bleed Architectural Luxury Hero */}
+      <section className="relative overflow-hidden bg-[#041412] pb-24 pt-12 text-white sm:pb-28 sm:pt-16">
+        {/* Background Architectural Interior Image */}
+        <div
+          className="pointer-events-none absolute inset-0 bg-cover bg-center opacity-35"
+          style={{
+            backgroundImage:
+              "url('https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1800&q=80')",
+          }}
+        />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#041412]/95 via-[#072622]/90 to-[#0d4d46]/80" />
+        <div className="bg-arch-grid pointer-events-none absolute inset-0 opacity-60" />
+        <div className="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-[#e8b86d]/20 blur-3xl" />
 
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6">
-          <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
-            {/* Left Headline + Multi-Property Search */}
-            <div className="lg:col-span-8">
-              <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-xs font-semibold text-teal-50 ring-1 ring-[#e8b86d]/35 backdrop-blur-md">
+          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
+            {/* Left Editorial Headline + Search Command Center */}
+            <div className="animate-fade-up lg:col-span-8">
+              <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-xs font-semibold text-teal-50 ring-1 ring-[#e8b86d]/40 backdrop-blur-md">
                 <Award className="h-4 w-4 text-[#e8b86d]" />
-                JustNest Pan-India • Verified PGs, Apartments &amp; Independent Houses • Zero Brokerage
+                Curated Pan-India Living • PGs, Apartments &amp; Independent Houses • Zero Brokerage
               </div>
 
-              <h1 className="text-3xl font-black leading-[1.12] tracking-tight sm:text-5xl lg:text-[3.35rem]">
-                Discover Handpicked Homes{" "}
+              <h1 className="text-3xl font-black leading-[1.08] tracking-tight sm:text-5xl lg:text-[3.5rem]">
+                Find A Residence Worth{" "}
                 <span className="font-editorial italic font-normal text-[#e8b86d]">
-                  Across India.
+                  Coming Home To.
                 </span>
               </h1>
-              <p className="mt-3.5 max-w-2xl text-sm leading-relaxed text-teal-100/85 sm:text-base">
-                From lively student PGs and boutique co-living suites to designer apartments and
-                private independent villas across Bengaluru, Mumbai, Delhi NCR, Pune, Hyderabad &amp;
-                more.
+              <p className="mt-4 max-w-2xl text-sm leading-relaxed text-teal-100/85 sm:text-base">
+                Explore field-verified student PGs, boutique co-living suites, furnished apartments,
+                and private independent villas across 18+ Indian cities — directly from verified
+                owners.
               </p>
 
-              {/* Multi-Property Search Bar */}
+              {/* Multi-Category Search Bar */}
               <div className="mt-7 text-slate-900">
                 <SearchBar />
               </div>
@@ -138,7 +178,7 @@ export default async function HomePage() {
                   <Link
                     key={item.label}
                     href={item.href}
-                    className="rounded-full bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-teal-50 ring-1 ring-white/20 backdrop-blur transition hover:bg-[#e8b86d] hover:text-[#051816] hover:ring-[#e8b86d]"
+                    className="rounded-full bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-teal-50 ring-1 ring-white/20 backdrop-blur-md transition hover:bg-[#e8b86d] hover:text-[#041412] hover:ring-[#e8b86d]"
                   >
                     {item.label}
                   </Link>
@@ -146,162 +186,177 @@ export default async function HomePage() {
               </div>
             </div>
 
-            {/* Right Pan-India Live Inventory Card */}
-            <div className="lg:col-span-4">
-              <div className="rounded-3xl border border-white/15 bg-white/10 p-5 shadow-2xl backdrop-blur-xl">
-                <div className="flex items-center justify-between border-b border-white/15 pb-3.5">
-                  <div>
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-[#e8b86d]">
-                      Pan-India Live Collection
-                    </p>
-                    <p className="text-lg font-extrabold text-white">Verified Stays &amp; Homes</p>
-                  </div>
-                  <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#e8b86d]/15 text-[#e8b86d] ring-1 ring-[#e8b86d]/30">
-                    <Compass className="h-5 w-5" />
-                  </div>
-                </div>
+            {/* Right Floating Spotlight Residence + Stats Card */}
+            <div className="animate-fade-up lg:col-span-4">
+              <div className="overflow-hidden rounded-3xl border border-white/20 bg-white/10 shadow-2xl backdrop-blur-xl">
+                {spotlight && (
+                  <Link href={`/pg/${spotlight.slug}`} className="group relative block h-44 overflow-hidden">
+                    <img
+                      src={spotlight.photos[0]}
+                      alt={spotlight.title}
+                      className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
+                    <div className="absolute left-3 top-3 flex items-center gap-1.5">
+                      <span className="rounded-full bg-[#e8b86d] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#041412]">
+                        Featured Spotlight
+                      </span>
+                      <span className="inline-flex items-center gap-1 rounded-full bg-black/60 px-2 py-0.5 text-[10px] font-bold text-white backdrop-blur">
+                        <Star className="h-3 w-3 fill-[#e8b86d] text-[#e8b86d]" />
+                        {spotlight.avgRating > 0 ? spotlight.avgRating.toFixed(1) : "4.9"}
+                      </span>
+                    </div>
+                    <div className="absolute bottom-3 left-3 right-3">
+                      <p className="line-clamp-1 text-sm font-extrabold text-white">
+                        {spotlight.title}
+                      </p>
+                      <p className="mt-0.5 flex items-center justify-between text-xs text-teal-100">
+                        <span>
+                          {spotlight.locality}, {spotlight.city}
+                        </span>
+                        <span className="font-black text-[#e8b86d]">
+                          ₹{spotlight.startingRent.toLocaleString("en-IN")}/mo
+                        </span>
+                      </p>
+                    </div>
+                  </Link>
+                )}
 
-                <div className="mt-4 grid grid-cols-3 gap-2">
-                  <div className="rounded-2xl bg-black/25 p-3 text-center">
-                    <p className="text-[10px] text-teal-200">PGs</p>
-                    <p className="text-xl font-black text-white">{pgCount}</p>
+                <div className="p-4">
+                  <div className="grid grid-cols-3 gap-2 text-center">
+                    <div className="rounded-2xl bg-black/25 p-2.5">
+                      <p className="text-[10px] text-teal-200">PGs</p>
+                      <p className="text-lg font-black text-white">{pgCount}</p>
+                    </div>
+                    <div className="rounded-2xl bg-black/25 p-2.5">
+                      <p className="text-[10px] text-teal-200">Flats</p>
+                      <p className="text-lg font-black text-[#e8b86d]">{aptCount}</p>
+                    </div>
+                    <div className="rounded-2xl bg-black/25 p-2.5">
+                      <p className="text-[10px] text-teal-200">Villas</p>
+                      <p className="text-lg font-black text-emerald-300">{houseCount}</p>
+                    </div>
                   </div>
-                  <div className="rounded-2xl bg-black/25 p-3 text-center">
-                    <p className="text-[10px] text-teal-200">Apartments</p>
-                    <p className="text-xl font-black text-[#e8b86d]">{aptCount}</p>
-                  </div>
-                  <div className="rounded-2xl bg-black/25 p-3 text-center">
-                    <p className="text-[10px] text-teal-200">Villas</p>
-                    <p className="text-xl font-black text-emerald-300">{houseCount}</p>
-                  </div>
-                </div>
 
-                <div className="mt-3 flex items-center justify-between rounded-2xl bg-black/20 px-3.5 py-2.5 text-xs">
-                  <span className="text-teal-100">Ready-to-move beds &amp; units</span>
-                  <span className="font-black text-[#e8b86d]">{totalAvailableUnits} available</span>
-                </div>
-
-                <div className="mt-4 space-y-2">
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-teal-200">
-                    Top Cities
-                  </p>
-                  <div className="grid grid-cols-2 gap-2">
-                    {["Bengaluru", "Mumbai", "Gurugram", "Pune"].map((city) => (
-                      <Link
-                        key={city}
-                        href={`/search?city=${encodeURIComponent(city)}`}
-                        className="flex items-center justify-between rounded-xl bg-white/10 px-3 py-2 text-xs font-bold text-white transition hover:bg-white hover:text-[#082220]"
-                      >
-                        <span>{city}</span>
-                        <ArrowRight className="h-3.5 w-3.5" />
-                      </Link>
-                    ))}
+                  <div className="mt-3 flex items-center justify-between rounded-xl bg-black/25 px-3 py-2 text-xs">
+                    <span className="text-teal-100">Ready beds &amp; homes</span>
+                    <span className="font-black text-[#e8b86d]">{totalAvailableUnits} live</span>
                   </div>
-                </div>
 
-                <Link
-                  href="/owner"
-                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#e8b86d] to-[#d69e4e] py-2.5 text-xs font-extrabold text-[#061c1a] shadow-lg transition hover:brightness-105"
-                >
-                  List Your PG, Flat or House <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
+                  <Link
+                    href="/owner"
+                    className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#e8b86d] to-[#d69e4e] py-2.5 text-xs font-extrabold text-[#041412] shadow-lg transition hover:brightness-105"
+                  >
+                    List Your Property Free <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Overlapping 3-Card Category Architecture */}
-      <section className="relative z-10 mx-auto -mt-10 max-w-7xl px-4 sm:px-6">
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+      {/* Overlapping Architectural Visual Category Cards */}
+      <section className="relative z-10 mx-auto -mt-14 max-w-7xl px-4 sm:px-6">
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
           {categories.map((cat) => (
             <Link
               key={cat.type}
               href={cat.href}
-              className="group relative overflow-hidden rounded-3xl border border-stone-200/90 bg-white p-6 shadow-xl shadow-stone-900/5 transition-all duration-200 hover:-translate-y-1 hover:border-brand-500 hover:shadow-2xl"
+              className="group overflow-hidden rounded-3xl border border-stone-200/90 bg-white shadow-xl shadow-stone-900/10 transition-all duration-300 hover:-translate-y-1.5 hover:border-brand-500 hover:shadow-2xl"
             >
-              <div className={`inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r px-3 py-1 text-[11px] font-bold ${cat.accent}`}>
-                <cat.icon className="h-3.5 w-3.5" />
-                {cat.pill}
+              <div className="relative h-40 overflow-hidden bg-stone-100">
+                <img
+                  src={cat.img}
+                  alt={cat.title}
+                  className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
+                <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-[11px] font-bold text-[#061c1a] shadow-sm">
+                  <cat.icon className="h-3.5 w-3.5 text-brand-600" />
+                  {cat.badge}
+                </span>
+                <span className="absolute bottom-3 left-4 text-xs font-extrabold text-[#e8b86d]">
+                  {cat.count} verified • From ₹{cat.minRent.toLocaleString("en-IN")}/mo
+                </span>
               </div>
-              <h2 className="mt-3.5 text-xl font-extrabold text-[#082220] group-hover:text-brand-600">
-                {cat.title}
-              </h2>
-              <p className="mt-1.5 text-xs leading-relaxed text-slate-600">{cat.subtitle}</p>
-              <div className="mt-5 flex items-center justify-between border-t border-stone-100 pt-3.5 text-xs">
-                <span className="text-slate-500">
-                  {cat.count} verified • From{" "}
-                  <strong className="text-slate-900">
-                    ₹{cat.minRent.toLocaleString("en-IN")}/mo
-                  </strong>
-                </span>
-                <span className="inline-flex items-center gap-1 font-bold text-brand-600 transition-transform group-hover:translate-x-0.5">
-                  Explore <ArrowRight className="h-3.5 w-3.5" />
-                </span>
+              <div className="p-5">
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="text-lg font-extrabold text-[#061c1a] group-hover:text-brand-600">
+                    {cat.title}
+                  </h2>
+                  <ArrowRight className="h-4 w-4 text-brand-600 transition-transform group-hover:translate-x-1" />
+                </div>
+                <p className="mt-1.5 text-xs leading-relaxed text-slate-600">{cat.subtitle}</p>
               </div>
             </Link>
           ))}
         </div>
       </section>
 
-      {/* Popular Cities Across India */}
-      <section className="mx-auto mt-16 max-w-7xl px-4 sm:px-6">
+      {/* Interactive Signature Collection */}
+      <HomeShowcaseClient listings={pgs} />
+
+      {/* Editorial Photo-Backed Pan-India Cities Showcase */}
+      <section className="mx-auto mt-18 max-w-7xl px-4 sm:px-6">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="text-xs font-bold uppercase tracking-widest text-brand-600">
               Pan-India Network
             </p>
-            <h2 className="mt-1 text-2xl font-black tracking-tight text-[#082220] sm:text-3xl">
-              Explore Stays in Top Indian Cities
+            <h2 className="mt-1 text-2xl font-black tracking-tight text-[#061c1a] sm:text-3xl">
+              Explore Top Cities Across India
             </h2>
           </div>
           <Link
             href="/search"
             className="inline-flex items-center gap-1.5 rounded-xl border border-stone-200 bg-white px-4 py-2 text-xs font-bold text-slate-800 shadow-xs transition hover:border-brand-500 hover:text-brand-600"
           >
-            Browse All Cities <ArrowRight className="h-3.5 w-3.5" />
+            View All Destinations <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>
 
         <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {FEATURED_CITIES.map((cityName) => {
-            const cityListings = pgs.filter((p) => p.city === cityName);
-            const meta = INDIAN_CITY_METADATA[cityName];
+          {CITY_GALLERY.map((item) => {
+            const cityListings = pgs.filter((p) => p.city === item.city);
+            const meta = INDIAN_CITY_METADATA[item.city];
             const minRent = cityListings.length
               ? Math.min(...cityListings.map((p) => p.startingRent))
               : 0;
             return (
               <Link
-                key={cityName}
-                href={`/search?city=${encodeURIComponent(cityName)}`}
-                className="group flex flex-col justify-between rounded-3xl border border-stone-200/90 bg-white p-5 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-500 hover:shadow-xl"
+                key={item.city}
+                href={`/search?city=${encodeURIComponent(item.city)}`}
+                className="group relative h-52 overflow-hidden rounded-3xl border border-stone-200 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl"
               >
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1 rounded-full bg-brand-50 px-2.5 py-0.5 text-[11px] font-bold text-brand-700">
-                      <MapPin className="h-3 w-3" /> {meta?.badge || "Verified Hub"}
-                    </span>
-                    <span className="rounded-lg bg-stone-100 px-2.5 py-0.5 text-xs font-extrabold text-slate-800">
-                      {cityListings.length} Stays
-                    </span>
-                  </div>
-                  <h3 className="mt-3 text-lg font-extrabold text-[#082220] group-hover:text-brand-600">
-                    {cityName}
-                  </h3>
-                  <p className="mt-1 text-xs text-slate-500">
-                    {meta?.hubs || "Prime residential neighborhoods & transit corridors"}
-                  </p>
+                <img
+                  src={item.image}
+                  alt={item.city}
+                  className="h-full w-full object-cover transition duration-500 group-hover:scale-110"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#041412]/95 via-[#041412]/45 to-black/15" />
+
+                <div className="absolute left-4 right-4 top-4 flex items-center justify-between">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur-md">
+                    <MapPin className="h-3 w-3 text-[#e8b86d]" />
+                    {meta?.badge || "Verified Hub"}
+                  </span>
+                  <span className="rounded-full bg-[#e8b86d] px-2.5 py-0.5 text-[11px] font-extrabold text-[#041412]">
+                    {cityListings.length} Stays
+                  </span>
                 </div>
-                <div className="mt-4 flex items-center justify-between border-t border-stone-100 pt-3 text-xs">
-                  <span className="text-slate-600">
-                    Starting{" "}
-                    <strong className="text-slate-900">
+
+                <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between text-white">
+                  <div>
+                    <h3 className="text-xl font-black tracking-tight">{item.city}</h3>
+                    <p className="mt-0.5 text-xs text-teal-100/85">{item.tagline}</p>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-[10px] uppercase tracking-wider text-teal-200">From</p>
+                    <p className="text-sm font-black text-[#e8b86d]">
                       ₹{minRent ? minRent.toLocaleString("en-IN") : "7,500"}/mo
-                    </strong>
-                  </span>
-                  <span className="inline-flex items-center gap-1 font-bold text-brand-600">
-                    View Homes <ArrowRight className="h-3.5 w-3.5" />
-                  </span>
+                    </p>
+                  </div>
                 </div>
               </Link>
             );
@@ -309,43 +364,17 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* Featured Verified PGs, Apartments & Villas */}
-      <section className="mx-auto mt-16 max-w-7xl px-4 sm:px-6">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-emerald-700">
-              <Sparkles className="h-3.5 w-3.5 text-[#d69e4e]" /> Handpicked Signature Collection
-            </p>
-            <h2 className="mt-1 text-2xl font-black tracking-tight text-[#082220] sm:text-3xl">
-              Featured PGs, Apartments &amp; Houses
-            </h2>
-          </div>
-          <Link
-            href="/search?verifiedOnly=true"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#082220] px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-brand-700"
-          >
-            All Verified Stays <ArrowRight className="h-3.5 w-3.5 text-[#e8b86d]" />
-          </Link>
-        </div>
-
-        <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {featured.map((pg) => (
-            <PgCard key={pg.id} pg={pg} />
-          ))}
-        </div>
-      </section>
-
-      {/* Why JustNest Trust Strip + Owner Showcase */}
-      <section className="mx-auto mt-16 max-w-7xl px-4 sm:px-6">
+      {/* Luxury Standards Strip + Owner Banner */}
+      <section className="mx-auto mt-18 max-w-7xl px-4 sm:px-6">
         <div className="grid grid-cols-1 gap-4 rounded-3xl border border-stone-200/90 bg-white p-6 shadow-sm md:grid-cols-3 sm:p-8">
           <div className="flex items-start gap-3.5">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-brand-50 text-brand-700">
               <ShieldCheck className="h-5 w-5" />
             </div>
             <div>
-              <h3 className="text-sm font-extrabold text-[#082220]">Verified Owners &amp; Visits</h3>
+              <h3 className="text-sm font-extrabold text-[#061c1a]">Verified Owners &amp; Title Checks</h3>
               <p className="mt-1 text-xs leading-relaxed text-slate-500">
-                Every PG, apartment &amp; villa undergoes admin authenticity review before going live.
+                Every PG, apartment &amp; villa passes Admin verification before appearing live.
               </p>
             </div>
           </div>
@@ -355,9 +384,9 @@ export default async function HomePage() {
               <GitCompareArrows className="h-5 w-5" />
             </div>
             <div>
-              <h3 className="text-sm font-extrabold text-[#082220]">Side-by-Side Comparison</h3>
+              <h3 className="text-sm font-extrabold text-[#061c1a]">Side-by-Side Comparison</h3>
               <p className="mt-1 text-xs leading-relaxed text-slate-500">
-                Compare up to 3 stays across rent, security deposit, commute distance &amp; rules.
+                Compare up to 3 stays across monthly rent, deposit, distance &amp; amenities.
               </p>
             </div>
           </div>
@@ -367,15 +396,15 @@ export default async function HomePage() {
               <CheckCircle2 className="h-5 w-5" />
             </div>
             <div>
-              <h3 className="text-sm font-extrabold text-[#082220]">Zero Brokerage Guarantee</h3>
+              <h3 className="text-sm font-extrabold text-[#061c1a]">₹0 Brokerage Guarantee</h3>
               <p className="mt-1 text-xs leading-relaxed text-slate-500">
-                Reveal verified owner contact details directly and schedule visits with zero middleman fee.
+                Unlock owner phone numbers directly and schedule visits with zero middleman fees.
               </p>
             </div>
           </div>
         </div>
 
-        <div className="mt-8 flex flex-col items-start justify-between gap-6 rounded-3xl bg-gradient-to-r from-[#061c1a] via-[#0a3c37] to-[#0d5c55] p-8 text-white shadow-xl md:flex-row md:items-center sm:p-10">
+        <div className="mt-8 flex flex-col items-start justify-between gap-6 rounded-3xl bg-gradient-to-r from-[#041412] via-[#0a3c37] to-[#0d5c55] p-8 text-white shadow-2xl md:flex-row md:items-center sm:p-10">
           <div className="max-w-xl">
             <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-[#e8b86d]">
               <Sparkles className="h-3.5 w-3.5" /> For Property Owners &amp; Operators
@@ -384,13 +413,13 @@ export default async function HomePage() {
               Own a PG, Furnished Flat or Independent House?
             </h2>
             <p className="mt-2 text-sm text-teal-100/85">
-              Publish rooms, BHK units, and live vacancy in minutes. Connect directly with verified
-              students, tech professionals, and families across India.
+              Publish rooms, BHK units, and live availability in minutes. Connect directly with
+              verified students, professionals, and families across India.
             </p>
           </div>
           <Link
             href="/owner"
-            className="inline-flex shrink-0 items-center gap-2 rounded-2xl bg-[#e8b86d] px-6 py-3.5 text-sm font-extrabold text-[#061c1a] shadow-lg transition hover:brightness-105"
+            className="inline-flex shrink-0 items-center gap-2 rounded-2xl bg-[#e8b86d] px-6 py-3.5 text-sm font-extrabold text-[#041412] shadow-lg transition hover:brightness-105"
           >
             List Property Free <ArrowRight className="h-4 w-4" />
           </Link>

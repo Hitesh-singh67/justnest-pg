@@ -7,10 +7,13 @@ import {
   CalendarCheck,
   Car,
   Check,
+  ChevronLeft,
+  ChevronRight,
   Clock,
   Flag,
   GitCompareArrows,
   Heart,
+  Images,
   Lock,
   MapPin,
   Navigation,
@@ -22,6 +25,7 @@ import {
   WashingMachine,
   Wifi,
   Wind,
+  X,
   Zap,
 } from "lucide-react";
 import type { PgListingDTO, ReviewDTO } from "@/lib/types";
@@ -60,6 +64,7 @@ export function PgDetailClient({ initialPg }: { initialPg: PgListingDTO }) {
     useApp();
   const [pg, setPg] = useState<PgListingDTO>(initialPg);
   const [activePhoto, setActivePhoto] = useState(0);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
   const [revealedPhone, setRevealedPhone] = useState<string | null>(
     initialPg.ownerPhoneRevealed ? initialPg.ownerPhone : null
   );
@@ -174,33 +179,73 @@ export function PgDetailClient({ initialPg }: { initialPg: PgListingDTO }) {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Left 8 Columns */}
         <div className="space-y-6 lg:col-span-8">
-          {/* Photo Gallery */}
-          <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
-            <div className="relative h-64 w-full overflow-hidden rounded-xl bg-slate-100 sm:h-96">
-              <img
-                src={pg.photos[activePhoto] || pg.photos[0]}
-                alt={pg.title}
-                className="h-full w-full object-cover"
-              />
-              <div className="absolute left-3 top-3 flex flex-wrap gap-2">
-                <span className="rounded-full bg-[#082220]/90 px-3 py-1 text-xs font-bold text-[#e8b86d] backdrop-blur">
-                  {TYPE_LABELS[pg.propertyType] || "PG"} • {GENDER_LABELS[pg.gender] || "All"}
-                </span>
-                {pg.isFieldVerified && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-3 py-1 text-xs font-bold text-white">
-                    <ShieldCheck className="h-3.5 w-3.5" /> Verified Listing
+          {/* Bento Photo Gallery */}
+          <div className="overflow-hidden rounded-3xl border border-stone-200 bg-white p-3 shadow-sm">
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-12">
+              <div
+                onClick={() => setLightboxOpen(true)}
+                className={`relative cursor-pointer overflow-hidden rounded-2xl bg-stone-100 ${
+                  pg.photos.length > 1 ? "h-72 sm:col-span-8 sm:h-96" : "h-72 sm:col-span-12 sm:h-96"
+                }`}
+              >
+                <img
+                  src={pg.photos[activePhoto] || pg.photos[0]}
+                  alt={pg.title}
+                  className="h-full w-full object-cover transition duration-500 hover:scale-105"
+                />
+                <div className="absolute left-3 top-3 flex flex-wrap gap-2">
+                  <span className="rounded-full bg-[#061c1a]/90 px-3 py-1 text-xs font-bold text-[#e8b86d] backdrop-blur">
+                    {TYPE_LABELS[pg.propertyType] || "PG"} • {GENDER_LABELS[pg.gender] || "All"}
                   </span>
-                )}
+                  {pg.isFieldVerified && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-3 py-1 text-xs font-bold text-white">
+                      <ShieldCheck className="h-3.5 w-3.5" /> Verified Listing
+                    </span>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setLightboxOpen(true);
+                  }}
+                  className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-xl bg-black/75 px-3 py-1.5 text-xs font-bold text-white backdrop-blur hover:bg-black"
+                >
+                  <Images className="h-3.5 w-3.5 text-[#e8b86d]" /> View {pg.photos.length} Photos
+                </button>
               </div>
+
+              {pg.photos.length > 1 && (
+                <div className="grid grid-cols-4 gap-2 sm:col-span-4 sm:grid-cols-1 sm:grid-rows-2">
+                  {pg.photos.slice(1, 3).map((url, i) => {
+                    const realIdx = i + 1;
+                    return (
+                      <button
+                        key={url + realIdx}
+                        type="button"
+                        onClick={() => setActivePhoto(realIdx)}
+                        className={`relative h-20 overflow-hidden rounded-2xl border-2 transition sm:h-full ${
+                          activePhoto === realIdx
+                            ? "border-brand-500 ring-2 ring-brand-200"
+                            : "border-transparent opacity-90 hover:opacity-100"
+                        }`}
+                      >
+                        <img src={url} alt={`Photo ${realIdx + 1}`} className="h-full w-full object-cover" />
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </div>
-            {pg.photos.length > 1 && (
-              <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
+
+            {pg.photos.length > 3 && (
+              <div className="mt-2.5 flex gap-2 overflow-x-auto pb-1">
                 {pg.photos.map((url, idx) => (
                   <button
                     key={url + idx}
                     type="button"
                     onClick={() => setActivePhoto(idx)}
-                    className={`h-16 w-24 shrink-0 overflow-hidden rounded-lg border-2 transition ${
+                    className={`h-14 w-20 shrink-0 overflow-hidden rounded-xl border-2 transition ${
                       activePhoto === idx ? "border-brand-500" : "border-transparent opacity-70 hover:opacity-100"
                     }`}
                   >
@@ -468,6 +513,30 @@ export function PgDetailClient({ initialPg }: { initialPg: PgListingDTO }) {
                 {pg.sharingOptions.length} option{pg.sharingOptions.length > 1 ? "s" : ""} • Zero Brokerage
               </p>
 
+              {/* Transparent Move-In Cost Breakdown */}
+              <div className="mt-4 space-y-1.5 rounded-2xl border border-stone-200/80 bg-stone-50/80 p-3 text-xs">
+                <div className="flex items-center justify-between text-slate-600">
+                  <span>Starting Monthly Rent</span>
+                  <span className="font-bold text-slate-900">
+                    ₹{pg.startingRent.toLocaleString("en-IN")}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-slate-600">
+                  <span>Refundable Security Deposit</span>
+                  <span className="font-bold text-slate-900">
+                    ₹{pg.securityDeposit.toLocaleString("en-IN")}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-emerald-700">
+                  <span>JustNest Brokerage Fee</span>
+                  <span className="font-extrabold">₹0 (Free)</span>
+                </div>
+                <div className="flex items-center justify-between border-t border-stone-200 pt-1.5 font-extrabold text-[#061c1a]">
+                  <span>Est. Move-In Total</span>
+                  <span>₹{(pg.startingRent + pg.securityDeposit).toLocaleString("en-IN")}</span>
+                </div>
+              </div>
+
               {/* Book Visit CTA */}
               <button
                 type="button"
@@ -555,6 +624,53 @@ export function PgDetailClient({ initialPg }: { initialPg: PgListingDTO }) {
 
       <BookVisitModal pg={pg} open={visitOpen} onClose={() => setVisitOpen(false)} />
       <ReportModal pgId={pg.id} pgTitle={pg.title} open={reportOpen} onClose={() => setReportOpen(false)} />
+
+      {/* Fullscreen Photo Lightbox Modal */}
+      {lightboxOpen && (
+        <div
+          onClick={() => setLightboxOpen(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4 backdrop-blur-md"
+        >
+          <button
+            type="button"
+            onClick={() => setLightboxOpen(false)}
+            className="absolute right-5 top-5 rounded-full bg-white/15 p-2.5 text-white hover:bg-white/25"
+            aria-label="Close gallery"
+          >
+            <X className="h-5 w-5" />
+          </button>
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative flex max-h-[85vh] w-full max-w-4xl items-center justify-center"
+          >
+            {pg.photos.length > 1 && (
+              <button
+                type="button"
+                onClick={() => setActivePhoto((i) => (i - 1 + pg.photos.length) % pg.photos.length)}
+                className="absolute left-3 rounded-full bg-black/70 p-2.5 text-white hover:bg-black"
+                aria-label="Previous image"
+              >
+                <ChevronLeft className="h-5 w-5" />
+              </button>
+            )}
+            <img
+              src={pg.photos[activePhoto] || pg.photos[0]}
+              alt={pg.title}
+              className="max-h-[82vh] w-auto rounded-2xl object-contain shadow-2xl"
+            />
+            {pg.photos.length > 1 && (
+              <button
+                type="button"
+                onClick={() => setActivePhoto((i) => (i + 1) % pg.photos.length)}
+                className="absolute right-3 rounded-full bg-black/70 p-2.5 text-white hover:bg-black"
+                aria-label="Next image"
+              >
+                <ChevronRight className="h-5 w-5" />
+              </button>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

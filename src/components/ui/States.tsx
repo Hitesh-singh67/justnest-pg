@@ -39,8 +39,8 @@ export function SearchGridSkeleton({ count = 4 }: { count?: number }) {
 }
 
 export function EmptyState({
-  title = "No matching PGs found",
-  description = "Try widening your budget, removing a curfew restriction, or searching another locality in the Delhi NCR region.",
+  title = "No matching stays found",
+  description = "Try widening your budget, switching property category, or exploring another city across India.",
   actionLabel,
   onAction,
 }: {
@@ -71,7 +71,7 @@ export function EmptyState({
 
 export function ErrorState({
   title = "Something went wrong",
-  message = "We could not load PG listings right now. Please try again.",
+  message = "We could not load residences right now. Please try again.",
   onRetry,
 }: {
   title?: string;

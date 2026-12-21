@@ -154,6 +154,30 @@ export function FilterSidebar({ filters, onChange, onReset }: Props) {
             Up to ₹{(filters.maxRent ?? 120000).toLocaleString("en-IN")}
           </span>
         </div>
+        <div className="mb-2.5 grid grid-cols-4 gap-1">
+          {[
+            { label: "≤₹10k", max: 10000 },
+            { label: "≤₹25k", max: 25000 },
+            { label: "≤₹50k", max: 50000 },
+            { label: "Any", max: undefined },
+          ].map((b) => {
+            const active = filters.maxRent === b.max;
+            return (
+              <button
+                key={b.label}
+                type="button"
+                onClick={() => update("maxRent", b.max)}
+                className={`rounded-lg border py-1 text-[10px] font-bold transition ${
+                  active
+                    ? "border-[#061c1a] bg-[#061c1a] text-white"
+                    : "border-stone-200 text-slate-600 hover:bg-stone-50"
+                }`}
+              >
+                {b.label}
+              </button>
+            );
+          })}
+        </div>
         <input
           type="range"
           min={4000}

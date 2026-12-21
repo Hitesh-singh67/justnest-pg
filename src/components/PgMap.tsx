@@ -131,11 +131,11 @@ export function PgMap({
     }
 
     const L = window.L;
-    const centerLat = focusedPg?.latitude ?? 28.6139;
-    const centerLng = focusedPg?.longitude ?? 77.209;
+    const centerLat = focusedPg?.latitude ?? 20.5937;
+    const centerLng = focusedPg?.longitude ?? 78.9629;
     const map = L.map(mapContainerRef.current, { zoomControl: true }).setView(
       [centerLat, centerLng],
-      pgs.length === 1 ? 15 : 11
+      pgs.length === 1 ? 15 : 5
     );
     leafletMapRef.current = map;
 
@@ -149,9 +149,9 @@ export function PgMap({
       const active = pg.id === activePgId || pg.id === selectedPg?.id;
       const icon = L.divIcon({
         className: "justnest-pg-marker",
-        html: `<div style="background:${active ? "#e76f51" : "#0f766e"};color:#fff;font-weight:800;font-size:11px;padding:4px 9px;border-radius:9999px;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,0.28);border:2px solid #fff;">₹${pg.startingRent.toLocaleString("en-IN")}</div>`,
-        iconSize: [70, 26],
-        iconAnchor: [35, 13],
+        html: `<div style="background:${active ? "#e8b86d" : "#061c1a"};color:${active ? "#041412" : "#fff"};font-weight:800;font-size:11px;padding:5px 10px;border-radius:9999px;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,0.32);border:2px solid #fff;">₹${pg.startingRent.toLocaleString("en-IN")}</div>`,
+        iconSize: [74, 28],
+        iconAnchor: [37, 14],
       });
       const marker = L.marker([pg.latitude, pg.longitude], { icon }).addTo(map);
       marker.on("click", () => {
@@ -174,49 +174,66 @@ export function PgMap({
   }, [apiKey, leafletLoaded, pgs, activePgId, selectedPg, onSelectPg]);
 
   return (
-    <div className={`relative overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 ${heightClass}`}>
-      <div ref={mapContainerRef} className="h-full w-full z-0" />
+    <div className={`relative overflow-hidden rounded-3xl border border-stone-200 bg-stone-100 shadow-lg ${heightClass}`}>
+      <div className="flex items-center justify-between border-b border-stone-200 bg-[#061c1a] px-4 py-2.5 text-white">
+        <span className="flex items-center gap-1.5 text-xs font-bold">
+          <MapPin className="h-3.5 w-3.5 text-[#e8b86d]" /> Interactive Location Map
+        </span>
+        <span className="text-[11px] text-teal-200">{pgs.length} pins</span>
+      </div>
+      <div ref={mapContainerRef} className="h-[calc(100%-40px)] w-full z-0" />
 
       {/* Loading overlay while map tiles initialize */}
       {!apiKey && !leafletLoaded && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-100 text-xs font-semibold text-slate-500">
+        <div className="absolute inset-0 top-10 flex flex-col items-center justify-center bg-stone-100 text-xs font-semibold text-slate-500">
           <Compass className="mb-2 h-6 w-6 animate-spin text-brand-500" />
-          Loading Delhi NCR street map...
+          Loading India street map...
         </div>
       )}
 
-      {/* Selected PG Floating Preview Card */}
+      {/* Selected Property Floating Preview Card */}
       {focusedPg && (
-        <div className="absolute bottom-3 left-3 right-3 z-[400] rounded-xl border border-slate-200 bg-white/95 p-3 shadow-lg backdrop-blur">
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5">
-                {focusedPg.isFieldVerified && (
-                  <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
-                )}
-                <p className="truncate text-xs font-bold text-slate-900">{focusedPg.title}</p>
+        <div className="absolute bottom-3 left-3 right-3 z-[400] rounded-2xl border border-stone-200 bg-white/95 p-3 shadow-2xl backdrop-blur-md">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex min-w-0 items-center gap-2.5">
+              {focusedPg.photos[0] && (
+                <img
+                  src={focusedPg.photos[0]}
+                  alt={focusedPg.title}
+                  className="h-11 w-14 shrink-0 rounded-xl object-cover"
+                />
+              )}
+              <div className="min-w-0">
+                <div className="flex items-center gap-1">
+                  {focusedPg.isFieldVerified && (
+                    <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
+                  )}
+                  <p className="truncate text-xs font-extrabold text-[#061c1a]">{focusedPg.title}</p>
+                </div>
+                <p className="mt-0.5 flex items-center gap-1 truncate text-[11px] text-slate-500">
+                  <MapPin className="h-3 w-3 shrink-0 text-brand-500" />
+                  {focusedPg.locality}, {focusedPg.city} •{" "}
+                  <strong className="text-[#061c1a]">
+                    ₹{focusedPg.startingRent.toLocaleString("en-IN")}/mo
+                  </strong>
+                </p>
               </div>
-              <p className="mt-0.5 flex items-center gap-1 truncate text-[11px] text-slate-500">
-                <MapPin className="h-3 w-3 shrink-0 text-brand-500" />
-                {focusedPg.locality}, {focusedPg.city} • ₹
-                {focusedPg.startingRent.toLocaleString("en-IN")}/mo
-              </p>
             </div>
             <div className="flex shrink-0 items-center gap-1.5">
               <a
                 href={`https://www.google.com/maps/search/?api=1&query=${focusedPg.latitude},${focusedPg.longitude}`}
                 target="_blank"
                 rel="noreferrer"
-                className="rounded-lg border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-50"
+                className="rounded-xl border border-stone-200 p-2 text-slate-600 hover:bg-stone-50"
                 title="Open directions in Google Maps"
               >
                 <ExternalLink className="h-3.5 w-3.5" />
               </a>
               <Link
                 href={`/pg/${focusedPg.slug}`}
-                className="rounded-lg bg-brand-500 px-3 py-1.5 text-xs font-bold text-white hover:bg-brand-600"
+                className="rounded-xl bg-[#061c1a] px-3 py-2 text-xs font-bold text-white hover:bg-brand-600"
               >
-                View PG
+                View Home
               </Link>
             </div>
           </div>
