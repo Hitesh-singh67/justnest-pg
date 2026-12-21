@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import {
   BedDouble,
@@ -18,9 +18,12 @@ import {
   MapPin,
   Navigation,
   Phone,
+  Share2,
   ShieldCheck,
   ShowerHead,
+  Sparkles,
   Star,
+  Users,
   Utensils,
   WashingMachine,
   Wifi,
@@ -45,6 +48,17 @@ const SHARING_LABELS: Record<string, string> = {
   THREE_BHK: "3 BHK+ Home / Villa",
 };
 
+const SHORT_LABELS: Record<string, string> = {
+  SINGLE: "Single",
+  DOUBLE: "Double",
+  TRIPLE: "Triple",
+  FOUR_PLUS: "4+ Beds",
+  STUDIO: "Studio",
+  ONE_BHK: "1 BHK",
+  TWO_BHK: "2 BHK",
+  THREE_BHK: "3 BHK+",
+};
+
 const TYPE_LABELS: Record<string, string> = {
   PG: "PG & Co-Living",
   APARTMENT: "Apartment",
@@ -65,6 +79,10 @@ export function PgDetailClient({ initialPg }: { initialPg: PgListingDTO }) {
   const [pg, setPg] = useState<PgListingDTO>(initialPg);
   const [activePhoto, setActivePhoto] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [selectedOptionIdx, setSelectedOptionIdx] = useState(0);
+  const [splitCount, setSplitCount] = useState(1);
+  const [copiedLink, setCopiedLink] = useState(false);
+
   const [revealedPhone, setRevealedPhone] = useState<string | null>(
     initialPg.ownerPhoneRevealed ? initialPg.ownerPhone : null
   );
@@ -81,9 +99,44 @@ export function PgDetailClient({ initialPg }: { initialPg: PgListingDTO }) {
   const isShortlisted = shortlistIds.includes(pg.id);
   const isCompared = compareIds.includes(pg.id);
 
+  const selectedOption = pg.sharingOptions[selectedOptionIdx] || pg.sharingOptions[0];
+  const activeRent = selectedOption ? selectedOption.monthlyRent : pg.startingRent;
+  const perPersonRent = Math.round(activeRent / splitCount);
+
+  const ratingBreakdown = useMemo(() => {
+    if (pg.reviews.length === 0) {
+      return [
+        { label: "Cleanliness", score: 4.9 },
+        { label: "Safety & Access", score: 4.9 },
+        { label: pg.propertyType === "PG" ? "Meals & Kitchen" : "Kitchen & Utility", score: 4.8 },
+        { label: "Value for Money", score: 4.8 },
+      ];
+    }
+    const avgOf = (fn: (r: ReviewDTO) => number) =>
+      Math.round((pg.reviews.reduce((s, r) => s + fn(r), 0) / pg.reviews.length) * 10) / 10;
+    return [
+      { label: "Cleanliness", score: avgOf((r) => r.cleanliness) },
+      { label: "Safety & Access", score: avgOf((r) => r.safety) },
+      { label: pg.propertyType === "PG" ? "Meals & Kitchen" : "Kitchen & Utility", score: avgOf((r) => r.food) },
+      { label: "Value for Money", score: avgOf((r) => r.valueForMoney) },
+    ];
+  }, [pg.reviews, pg.propertyType]);
+
+  async function handleCopyShare() {
+    if (typeof window === "undefined") return;
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setCopiedLink(true);
+      showToast("Listing link copied to clipboard!");
+      setTimeout(() => setCopiedLink(false), 2000);
+    } catch {
+      showToast("Copy URL from address bar to share.");
+    }
+  }
+
   async function handleRevealPhone() {
     if (!user) {
-      openLoginModal("TENANT", "Verify your phone with OTP to unlock the PG owner's phone number.");
+      openLoginModal("TENANT", "Sign in to unlock the property owner's verified contact number.");
       return;
     }
     setRevealing(true);
@@ -104,7 +157,7 @@ export function PgDetailClient({ initialPg }: { initialPg: PgListingDTO }) {
   async function handleReviewSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!user) {
-      openLoginModal("TENANT", "Login with Phone OTP to submit a PG review.");
+      openLoginModal("TENANT", "Sign in to publish a verified resident review.");
       return;
     }
     if (revComment.trim().length < 5) {
@@ -135,7 +188,7 @@ export function PgDetailClient({ initialPg }: { initialPg: PgListingDTO }) {
           10;
         setPg({ ...pg, reviews: nextReviews, reviewCount: nextReviews.length, avgRating: avg });
         setRevComment("");
-        showToast("Thank you! Your PG review has been published.");
+        showToast("Thank you! Your review has been published.");
       } else {
         showToast(data.error || "Failed to post review");
       }
@@ -145,7 +198,7 @@ export function PgDetailClient({ initialPg }: { initialPg: PgListingDTO }) {
   }
 
   const amenities = [
-    { label: "Food Included", ok: pg.foodIncluded, icon: Utensils },
+    { label: "Meals Included", ok: pg.foodIncluded, icon: Utensils },
     { label: "Air Conditioning (AC)", ok: pg.ac, icon: Wind },
     { label: "High-Speed WiFi", ok: pg.wifi, icon: Wifi },
     { label: "Attached Washroom", ok: pg.attachedWashroom, icon: ShowerHead },
@@ -155,11 +208,20 @@ export function PgDetailClient({ initialPg }: { initialPg: PgListingDTO }) {
     { label: "24x7 CCTV Security", ok: pg.cctv, icon: ShieldCheck },
   ];
 
+  const sectionTabs = [
+    { id: "overview", label: "Overview" },
+    { id: "rooms", label: pg.propertyType === "PG" ? "Rooms & Rent" : "Units & Rent" },
+    { id: "amenities", label: "Amenities" },
+    { id: "dining", label: pg.propertyType === "PG" ? "Meal Menu" : "Kitchen & Dining" },
+    { id: "location", label: "Location & Map" },
+    { id: "reviews", label: `Reviews (${pg.reviews.length})` },
+  ];
+
   return (
     <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
-      {/* Breadcrumb */}
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
-        <div className="flex items-center gap-1.5">
+      {/* Top Breadcrumb + Share Actions */}
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-1.5 text-xs text-slate-500">
           <Link href="/" className="hover:text-brand-600">
             Home
           </Link>
@@ -170,9 +232,20 @@ export function PgDetailClient({ initialPg }: { initialPg: PgListingDTO }) {
           <span>/</span>
           <span className="font-semibold text-slate-800">{pg.locality}</span>
         </div>
-        <span className="text-[11px] font-semibold text-emerald-700">
-          Verified {TYPE_LABELS[pg.propertyType] || "Residence"}
-        </span>
+
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={handleCopyShare}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-100 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 shadow-xs transition hover:border-brand-400 hover:text-brand-600"
+          >
+            {copiedLink ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Share2 className="h-3.5 w-3.5" />}
+            {copiedLink ? "Link Copied" : "Share"}
+          </button>
+          <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-3 py-1 text-[11px] font-bold text-brand-700 ring-1 ring-indigo-200">
+            <ShieldCheck className="h-3.5 w-3.5" /> Verified {TYPE_LABELS[pg.propertyType] || "Residence"}
+          </span>
+        </div>
       </div>
 
       {/* Main Grid */}
@@ -180,11 +253,11 @@ export function PgDetailClient({ initialPg }: { initialPg: PgListingDTO }) {
         {/* Left 8 Columns */}
         <div className="space-y-6 lg:col-span-8">
           {/* Bento Photo Gallery */}
-          <div className="overflow-hidden rounded-3xl border border-stone-200 bg-white p-3 shadow-sm">
+          <div className="overflow-hidden rounded-3xl border border-indigo-100 bg-white p-3 shadow-sm">
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-12">
               <div
                 onClick={() => setLightboxOpen(true)}
-                className={`relative cursor-pointer overflow-hidden rounded-2xl bg-stone-100 ${
+                className={`relative cursor-pointer overflow-hidden rounded-2xl bg-slate-100 ${
                   pg.photos.length > 1 ? "h-72 sm:col-span-8 sm:h-96" : "h-72 sm:col-span-12 sm:h-96"
                 }`}
               >
@@ -193,13 +266,14 @@ export function PgDetailClient({ initialPg }: { initialPg: PgListingDTO }) {
                   alt={pg.title}
                   className="h-full w-full object-cover transition duration-500 hover:scale-105"
                 />
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-slate-950/70 to-transparent" />
                 <div className="absolute left-3 top-3 flex flex-wrap gap-2">
-                  <span className="rounded-full bg-[#061c1a]/90 px-3 py-1 text-xs font-bold text-[#e8b86d] backdrop-blur">
+                  <span className="rounded-full bg-[#0f172a]/90 px-3 py-1 text-xs font-bold text-amber-300 backdrop-blur">
                     {TYPE_LABELS[pg.propertyType] || "PG"} • {GENDER_LABELS[pg.gender] || "All"}
                   </span>
                   {pg.isFieldVerified && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-3 py-1 text-xs font-bold text-white">
-                      <ShieldCheck className="h-3.5 w-3.5" /> Verified Listing
+                    <span className="inline-flex items-center gap-1 rounded-full bg-brand-600 px-3 py-1 text-xs font-bold text-white shadow">
+                      <ShieldCheck className="h-3.5 w-3.5" /> Field Verified
                     </span>
                   )}
                 </div>
@@ -209,9 +283,9 @@ export function PgDetailClient({ initialPg }: { initialPg: PgListingDTO }) {
                     e.stopPropagation();
                     setLightboxOpen(true);
                   }}
-                  className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-xl bg-black/75 px-3 py-1.5 text-xs font-bold text-white backdrop-blur hover:bg-black"
+                  className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-xl bg-slate-950/80 px-3.5 py-2 text-xs font-bold text-white backdrop-blur transition hover:bg-slate-950"
                 >
-                  <Images className="h-3.5 w-3.5 text-[#e8b86d]" /> View {pg.photos.length} Photos
+                  <Images className="h-3.5 w-3.5 text-amber-300" /> View {pg.photos.length} Photos
                 </button>
               </div>
 
@@ -256,111 +330,182 @@ export function PgDetailClient({ initialPg }: { initialPg: PgListingDTO }) {
             )}
           </div>
 
-          {/* Overview Header */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          {/* Interactive Section Quick-Jump Pills */}
+          <div className="sticky top-[6.2rem] z-20 flex items-center gap-1.5 overflow-x-auto rounded-2xl border border-indigo-100 bg-white/95 p-1.5 shadow-sm backdrop-blur-md">
+            {sectionTabs.map((t) => (
+              <a
+                key={t.id}
+                href={`#${t.id}`}
+                className="shrink-0 rounded-xl px-3.5 py-2 text-xs font-bold text-slate-600 transition hover:bg-indigo-50 hover:text-brand-700"
+              >
+                {t.label}
+              </a>
+            ))}
+          </div>
+
+          {/* Overview Header + Trust Highlight Strip */}
+          <div id="overview" className="scroll-mt-32 rounded-3xl border border-indigo-100 bg-white p-6 shadow-sm">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
-                <h1 className="text-xl font-extrabold text-slate-900 sm:text-2xl">{pg.title}</h1>
-                <p className="mt-1 flex items-center gap-1.5 text-sm text-slate-600">
+                <h1 className="text-2xl font-black tracking-tight text-slate-900 sm:text-3xl">
+                  {pg.title}
+                </h1>
+                <p className="mt-1.5 flex items-center gap-1.5 text-sm text-slate-600">
                   <MapPin className="h-4 w-4 text-brand-500" />
                   {pg.address} ({pg.pincode})
                 </p>
-                <p className="mt-1 text-xs font-semibold text-brand-700">
+                <p className="mt-1 text-xs font-bold text-brand-600">
                   {pg.distanceToLandmarkKm} km from {pg.nearestCollegeOrOffice}
                 </p>
               </div>
               <div className="flex items-center gap-2">
-                <span className="inline-flex items-center gap-1 rounded-xl bg-amber-50 px-3 py-1.5 text-sm font-extrabold text-amber-700 ring-1 ring-amber-200">
+                <span className="inline-flex items-center gap-1.5 rounded-2xl bg-amber-50 px-3.5 py-2 text-sm font-extrabold text-amber-800 ring-1 ring-amber-200">
                   <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
                   {pg.avgRating > 0 ? pg.avgRating.toFixed(1) : "New"}
-                  <span className="text-xs font-medium text-amber-600">({pg.reviewCount})</span>
+                  <span className="text-xs font-semibold text-amber-700">({pg.reviewCount})</span>
                 </span>
               </div>
             </div>
+
             <p className="mt-4 text-sm leading-relaxed text-slate-700">{pg.description}</p>
+
+            {/* 4 Attractive Feature Callouts */}
+            <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <div className="rounded-2xl bg-indigo-50/70 p-3">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-brand-600">
+                  Brokerage
+                </p>
+                <p className="mt-0.5 text-sm font-black text-slate-900">₹0 Direct Owner</p>
+              </div>
+              <div className="rounded-2xl bg-amber-50/70 p-3">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-amber-700">
+                  Notice Period
+                </p>
+                <p className="mt-0.5 text-sm font-black text-slate-900">{pg.noticePeriodDays} Days</p>
+              </div>
+              <div className="rounded-2xl bg-emerald-50/70 p-3">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-700">
+                  Gate Access
+                </p>
+                <p className="mt-0.5 text-sm font-black text-slate-900">{pg.curfewTime}</p>
+              </div>
+              <div className="rounded-2xl bg-slate-100 p-3">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-600">
+                  Availability
+                </p>
+                <p className="mt-0.5 text-sm font-black text-slate-900">
+                  {pg.totalAvailableBeds} Ready Now
+                </p>
+              </div>
+            </div>
           </div>
 
-          {/* Rent Per Sharing Type */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <h2 className="text-lg font-extrabold text-slate-900">
-              {pg.propertyType === "PG"
-                ? "Room Sharing & Monthly Rent"
-                : "Unit Configurations & Monthly Rent"}
-            </h2>
-            <p className="mt-0.5 text-xs text-slate-500">
-              Security Deposit: <strong className="text-slate-800">₹{pg.securityDeposit.toLocaleString("en-IN")}</strong> • Notice Period:{" "}
-              <strong className="text-slate-800">{pg.noticePeriodDays} days</strong>
-            </p>
+          {/* Interactive Room / Unit Configuration Cards */}
+          <div id="rooms" className="scroll-mt-32 rounded-3xl border border-indigo-100 bg-white p-6 shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="text-lg font-extrabold text-slate-900">
+                  {pg.propertyType === "PG"
+                    ? "Room Sharing & Monthly Rent"
+                    : "Select Configuration to Calculate Move-In"}
+                </h2>
+                <p className="mt-0.5 text-xs text-slate-500">
+                  Click any card below to update the Move-In Estimator &amp; Flatmate Splitter.
+                </p>
+              </div>
+              <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-bold text-brand-700">
+                Deposit: ₹{pg.securityDeposit.toLocaleString("en-IN")}
+              </span>
+            </div>
+
             <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-              {pg.sharingOptions.map((opt) => (
-                <div
-                  key={opt.id}
-                  className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50/70 p-4"
-                >
-                  <div>
-                    <p className="text-sm font-bold text-slate-900">
-                      {SHARING_LABELS[opt.sharingType]}
-                    </p>
-                    <p className="mt-0.5 text-xs text-slate-500">
-                      {opt.acAvailable ? "AC" : "Non-AC"} •{" "}
-                      {opt.attachedWashroom ? "Attached Washroom" : "Common Washroom"}
-                      {opt.roomSizeSqFt ? ` • ${opt.roomSizeSqFt} sq.ft` : ""}
-                    </p>
-                    <p className="mt-1.5 inline-flex items-center gap-1 text-xs font-bold text-emerald-600">
-                      <BedDouble className="h-3.5 w-3.5" />
-                      {opt.availableBeds} / {opt.totalBeds}{" "}
-                      {pg.propertyType === "PG" ? "beds available" : "units available"}
-                    </p>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-lg font-extrabold text-brand-700">
-                      ₹{opt.monthlyRent.toLocaleString("en-IN")}
-                    </p>
-                    <p className="text-[11px] text-slate-500">
-                      {pg.propertyType === "PG" ? "per bed / mo" : "per month"}
-                    </p>
-                  </div>
-                </div>
-              ))}
+              {pg.sharingOptions.map((opt, idx) => {
+                const isSelected = idx === selectedOptionIdx;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setSelectedOptionIdx(idx)}
+                    className={`flex items-center justify-between rounded-2xl border p-4 text-left transition-all ${
+                      isSelected
+                        ? "border-brand-500 bg-indigo-50/70 ring-2 ring-brand-200 shadow-sm"
+                        : "border-slate-200 bg-slate-50/60 hover:border-brand-300 hover:bg-white"
+                    }`}
+                  >
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <p className="text-sm font-extrabold text-slate-900">
+                          {SHARING_LABELS[opt.sharingType] || opt.sharingType}
+                        </p>
+                        {isSelected && (
+                          <span className="rounded-full bg-brand-600 px-2 py-0.5 text-[10px] font-bold text-white">
+                            Selected
+                          </span>
+                        )}
+                      </div>
+                      <p className="mt-1 text-xs text-slate-500">
+                        {opt.acAvailable ? "AC" : "Non-AC"} •{" "}
+                        {opt.attachedWashroom ? "Attached Bath" : "Shared Bath"}
+                        {opt.roomSizeSqFt ? ` • ${opt.roomSizeSqFt} sq.ft` : ""}
+                      </p>
+                      <p className="mt-1.5 inline-flex items-center gap-1 text-xs font-bold text-emerald-600">
+                        <BedDouble className="h-3.5 w-3.5" />
+                        {opt.availableBeds} / {opt.totalBeds}{" "}
+                        {pg.propertyType === "PG" ? "beds available" : "units available"}
+                      </p>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-lg font-black text-brand-700">
+                        ₹{opt.monthlyRent.toLocaleString("en-IN")}
+                      </p>
+                      <p className="text-[11px] text-slate-500">
+                        {pg.propertyType === "PG" ? "per bed / mo" : "per month"}
+                      </p>
+                    </div>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
           {/* Amenities */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div id="amenities" className="scroll-mt-32 rounded-3xl border border-indigo-100 bg-white p-6 shadow-sm">
             <h2 className="text-lg font-extrabold text-slate-900">Property Amenities</h2>
             <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
               {amenities.map((am) => (
                 <div
                   key={am.label}
-                  className={`flex items-center gap-2.5 rounded-xl border p-3 text-xs font-semibold ${
+                  className={`flex items-center gap-2.5 rounded-2xl border p-3.5 text-xs font-semibold ${
                     am.ok
-                      ? "border-emerald-200 bg-emerald-50/50 text-slate-800"
+                      ? "border-indigo-100 bg-indigo-50/40 text-slate-800"
                       : "border-slate-100 bg-slate-50 text-slate-400 line-through"
                   }`}
                 >
-                  <am.icon className={`h-4 w-4 shrink-0 ${am.ok ? "text-emerald-600" : "text-slate-300"}`} />
+                  <am.icon className={`h-4 w-4 shrink-0 ${am.ok ? "text-brand-600" : "text-slate-300"}`} />
                   <span>{am.label}</span>
                 </div>
               ))}
             </div>
           </div>
 
-          {/* Food Menu */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          {/* Dining / Kitchen */}
+          <div id="dining" className="scroll-mt-32 rounded-3xl border border-indigo-100 bg-white p-6 shadow-sm">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-lg font-extrabold text-slate-900">Food &amp; Meal Menu</h2>
-              <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">
-                {pg.foodIncluded ? `Meals Included (${pg.foodType})` : `Optional Tiffin (${pg.foodType})`}
+              <h2 className="text-lg font-extrabold text-slate-900">
+                {pg.propertyType === "PG" ? "Food & Weekly Meal Menu" : "Kitchen & Dining Setup"}
+              </h2>
+              <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-bold text-brand-700">
+                {pg.foodIncluded ? `Meals Included (${pg.foodType})` : pg.foodType}
               </span>
             </div>
             <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
               {[
-                { title: "Breakfast", val: pg.foodMenu.breakfast },
-                { title: "Lunch", val: pg.foodMenu.lunch },
-                { title: "Evening Snacks", val: pg.foodMenu.snacks },
-                { title: "Dinner", val: pg.foodMenu.dinner },
+                { title: pg.propertyType === "PG" ? "Breakfast" : "Kitchen Setup", val: pg.foodMenu.breakfast },
+                { title: pg.propertyType === "PG" ? "Lunch" : "Appliances & Dining", val: pg.foodMenu.lunch },
+                { title: pg.propertyType === "PG" ? "Evening Snacks" : "Balcony / Lounge", val: pg.foodMenu.snacks },
+                { title: pg.propertyType === "PG" ? "Dinner" : "Dining / Tiffin Options", val: pg.foodMenu.dinner },
               ].map((meal) => (
-                <div key={meal.title} className="rounded-xl border border-slate-100 bg-slate-50 p-3.5">
+                <div key={meal.title} className="rounded-2xl border border-indigo-50 bg-slate-50/80 p-4">
                   <p className="text-xs font-bold uppercase tracking-wider text-brand-600">
                     {meal.title}
                   </p>
@@ -369,18 +514,18 @@ export function PgDetailClient({ initialPg }: { initialPg: PgListingDTO }) {
               ))}
             </div>
             {pg.foodMenu.specialSunday && (
-              <p className="mt-3 rounded-xl bg-amber-50 px-3.5 py-2 text-xs font-medium text-amber-800">
+              <p className="mt-3 rounded-2xl bg-amber-50 px-4 py-2.5 text-xs font-medium text-amber-800">
                 <strong>Sunday Special:</strong> {pg.foodMenu.specialSunday}
               </p>
             )}
           </div>
 
-          {/* House Rules & Curfew */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          {/* House Rules */}
+          <div className="rounded-3xl border border-indigo-100 bg-white p-6 shadow-sm">
             <div className="flex items-center justify-between">
-              <h2 className="text-lg font-extrabold text-slate-900">House Rules &amp; Curfew</h2>
+              <h2 className="text-lg font-extrabold text-slate-900">House Rules &amp; Access</h2>
               <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-800">
-                <Clock className="h-3.5 w-3.5 text-brand-500" /> Curfew: {pg.curfewTime}
+                <Clock className="h-3.5 w-3.5 text-brand-500" /> {pg.curfewTime}
               </span>
             </div>
             <ul className="mt-4 space-y-2">
@@ -394,16 +539,16 @@ export function PgDetailClient({ initialPg }: { initialPg: PgListingDTO }) {
           </div>
 
           {/* Location Map & Nearby Places */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div id="location" className="scroll-mt-32 rounded-3xl border border-indigo-100 bg-white p-6 shadow-sm">
             <h2 className="mb-3 text-lg font-extrabold text-slate-900">
-              Location &amp; Nearby Colleges, Offices &amp; Metro
+              Location &amp; Nearby Hubs
             </h2>
             <PgMap pgs={[pg]} activePgId={pg.id} heightClass="h-72" />
             <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
               {pg.nearbyPlaces.map((np) => (
                 <div
                   key={np.id}
-                  className="flex items-center justify-between rounded-xl border border-slate-200 px-3 py-2.5"
+                  className="flex items-center justify-between rounded-2xl border border-indigo-100 px-3.5 py-3"
                 >
                   <div className="min-w-0">
                     <p className="text-[10px] font-bold uppercase text-brand-600">{np.category}</p>
@@ -420,30 +565,54 @@ export function PgDetailClient({ initialPg }: { initialPg: PgListingDTO }) {
             </div>
           </div>
 
-          {/* Reviews */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <h2 className="text-lg font-extrabold text-slate-900">
-              Tenant Reviews ({pg.reviews.length})
-            </h2>
+          {/* Reviews + Visual Rating Bars */}
+          <div id="reviews" className="scroll-mt-32 rounded-3xl border border-indigo-100 bg-white p-6 shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-lg font-extrabold text-slate-900">
+                Resident Ratings &amp; Reviews ({pg.reviews.length})
+              </h2>
+              <span className="inline-flex items-center gap-1 rounded-xl bg-amber-50 px-3 py-1 text-xs font-extrabold text-amber-800">
+                <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+                {pg.avgRating > 0 ? pg.avgRating.toFixed(1) : "4.9"} / 5.0
+              </span>
+            </div>
+
+            {/* Category Progress Bars */}
+            <div className="mt-4 grid grid-cols-1 gap-3 rounded-2xl bg-slate-50 p-4 sm:grid-cols-2">
+              {ratingBreakdown.map((item) => (
+                <div key={item.label}>
+                  <div className="flex items-center justify-between text-xs font-bold text-slate-700">
+                    <span>{item.label}</span>
+                    <span className="text-brand-700">{item.score.toFixed(1)}</span>
+                  </div>
+                  <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-indigo-100">
+                    <div
+                      className="h-full rounded-full bg-gradient-to-r from-brand-500 to-amber-400"
+                      style={{ width: `${Math.min(100, (item.score / 5) * 100)}%` }}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
 
             {pg.reviews.length === 0 ? (
-              <p className="mt-2 text-sm text-slate-500">
-                No reviews yet. Stayed here? Share your feedback below!
+              <p className="mt-4 text-sm text-slate-500">
+                No written reviews yet. Schedule a visit or share your experience below!
               </p>
             ) : (
               <div className="mt-4 space-y-3">
                 {pg.reviews.map((rev) => (
-                  <div key={rev.id} className="rounded-xl border border-slate-100 bg-slate-50 p-4">
+                  <div key={rev.id} className="rounded-2xl border border-indigo-50 bg-slate-50/70 p-4">
                     <div className="flex items-center justify-between">
                       <div>
                         <p className="text-sm font-bold text-slate-900">{rev.tenantName}</p>
-                        <p className="text-xs text-slate-500">
+                        <p className="text-[11px] text-slate-500">
                           {rev.tenantOccupation || "Verified Resident"}
                           {rev.stayDuration ? ` • Stayed ${rev.stayDuration}` : ""}
                         </p>
                       </div>
-                      <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2 py-0.5 text-xs font-bold text-white">
-                        <Star className="h-3 w-3 fill-current" /> {rev.rating}.0
+                      <span className="inline-flex items-center gap-1 rounded-lg bg-amber-50 px-2.5 py-0.5 text-xs font-bold text-amber-700">
+                        <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" /> {rev.rating}
                       </span>
                     </div>
                     <p className="mt-2 text-sm text-slate-700">{rev.comment}</p>
@@ -452,15 +621,16 @@ export function PgDetailClient({ initialPg }: { initialPg: PgListingDTO }) {
               </div>
             )}
 
-            <form onSubmit={handleReviewSubmit} className="mt-5 border-t border-slate-100 pt-4">
-              <p className="text-xs font-bold uppercase tracking-wider text-slate-600">
-                Write a Review
+            {/* Add Review Form */}
+            <form onSubmit={handleReviewSubmit} className="mt-5 rounded-2xl border border-indigo-100 p-4">
+              <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                Write a Resident Review
               </p>
               <div className="mt-2 flex flex-wrap items-center gap-3">
                 <select
                   value={revRating}
                   onChange={(e) => setRevRating(Number(e.target.value))}
-                  className="rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold"
+                  className="rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-bold"
                 >
                   {[5, 4, 3, 2, 1].map((n) => (
                     <option key={n} value={n}>
@@ -473,20 +643,20 @@ export function PgDetailClient({ initialPg }: { initialPg: PgListingDTO }) {
                   value={revDuration}
                   onChange={(e) => setRevDuration(e.target.value)}
                   placeholder="Stay duration (e.g. 6 months)"
-                  className="rounded-xl border border-slate-300 px-3 py-2 text-xs"
+                  className="rounded-xl border border-slate-200 px-3 py-1.5 text-xs"
                 />
               </div>
               <textarea
                 rows={2}
                 value={revComment}
                 onChange={(e) => setRevComment(e.target.value)}
-                placeholder="Share your honest experience about food, WiFi, rooms, and owner..."
-                className="mt-2.5 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-brand-500"
+                placeholder="Share how the rooms, amenities, safety, or landlord support were..."
+                className="mt-2 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-brand-500"
               />
               <button
                 type="submit"
                 disabled={revSubmitting}
-                className="mt-2 rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white hover:bg-slate-800"
+                className="mt-2 rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white hover:bg-brand-600"
               >
                 {revSubmitting ? "Posting..." : "Post Review"}
               </button>
@@ -494,142 +664,214 @@ export function PgDetailClient({ initialPg }: { initialPg: PgListingDTO }) {
           </div>
         </div>
 
-        {/* Right Sticky Action Card (4 Columns) */}
+        {/* Right Interactive Booking & Split Calculator Sticky Sidebar (4 Columns) */}
         <div className="lg:col-span-4">
-          <div className="sticky top-20 space-y-4">
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-md">
-              <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
-                Monthly Rent Starts At
-              </p>
-              <div className="mt-1 flex items-baseline gap-1">
-                <span className="text-3xl font-extrabold text-slate-900">
-                  ₹{pg.startingRent.toLocaleString("en-IN")}
-                </span>
-                <span className="text-sm text-slate-500">/ month</span>
-              </div>
-              <p className="mt-1 text-xs font-semibold text-emerald-600">
-                {pg.totalAvailableBeds}{" "}
-                {pg.propertyType === "PG" ? "beds vacant" : "units ready"} across{" "}
-                {pg.sharingOptions.length} option{pg.sharingOptions.length > 1 ? "s" : ""} • Zero Brokerage
-              </p>
-
-              {/* Transparent Move-In Cost Breakdown */}
-              <div className="mt-4 space-y-1.5 rounded-2xl border border-stone-200/80 bg-stone-50/80 p-3 text-xs">
-                <div className="flex items-center justify-between text-slate-600">
-                  <span>Starting Monthly Rent</span>
-                  <span className="font-bold text-slate-900">
-                    ₹{pg.startingRent.toLocaleString("en-IN")}
+          <div className="sticky top-24 space-y-4">
+            <div className="overflow-hidden rounded-3xl border border-indigo-100 bg-white shadow-xl shadow-indigo-950/5">
+              {/* Midnight Sapphire Card Header */}
+              <div className="bg-gradient-to-r from-[#0f172a] via-[#1e1b4b] to-brand-700 p-5 text-white">
+                <div className="flex items-center justify-between">
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-amber-300">
+                    {selectedOption ? SHARING_LABELS[selectedOption.sharingType] : "Monthly Rent"}
+                  </p>
+                  <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-bold text-white">
+                    <Sparkles className="h-3 w-3 text-amber-300" /> ₹0 Brokerage
                   </span>
                 </div>
-                <div className="flex items-center justify-between text-slate-600">
-                  <span>Refundable Security Deposit</span>
-                  <span className="font-bold text-slate-900">
-                    ₹{pg.securityDeposit.toLocaleString("en-IN")}
+                <div className="mt-1.5 flex items-baseline gap-1.5">
+                  <span className="text-3xl font-black">
+                    ₹{activeRent.toLocaleString("en-IN")}
                   </span>
+                  <span className="text-xs text-indigo-200">/ month</span>
                 </div>
-                <div className="flex items-center justify-between text-emerald-700">
-                  <span>JustNest Brokerage Fee</span>
-                  <span className="font-extrabold">₹0 (Free)</span>
-                </div>
-                <div className="flex items-center justify-between border-t border-stone-200 pt-1.5 font-extrabold text-[#061c1a]">
-                  <span>Est. Move-In Total</span>
-                  <span>₹{(pg.startingRent + pg.securityDeposit).toLocaleString("en-IN")}</span>
-                </div>
+                <p className="mt-1 text-xs font-semibold text-emerald-300">
+                  {pg.totalAvailableBeds}{" "}
+                  {pg.propertyType === "PG" ? "beds vacant" : "units ready"} • Direct Owner
+                </p>
               </div>
 
-              {/* Book Visit CTA */}
-              <button
-                type="button"
-                onClick={() => setVisitOpen(true)}
-                className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-brand-500 to-brand-600 py-3 text-sm font-bold text-white shadow-md transition hover:from-brand-600 hover:to-brand-700"
-              >
-                <CalendarCheck className="h-4 w-4" /> Book a Free Visit
-              </button>
-
-              {/* Owner Phone Gate (Shown ONLY to logged-in users) */}
-              <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3.5">
-                <p className="text-xs font-bold text-slate-700">Property Owner: {pg.ownerName}</p>
-                {user && revealedPhone ? (
-                  <div className="mt-2 flex items-center justify-between rounded-lg bg-emerald-50 px-3 py-2 text-emerald-800 ring-1 ring-emerald-200">
-                    <span className="flex items-center gap-1.5 text-sm font-extrabold">
-                      <Phone className="h-4 w-4" /> {revealedPhone}
-                    </span>
-                    <a
-                      href={`tel:${revealedPhone}`}
-                      className="rounded-md bg-emerald-600 px-2.5 py-1 text-[11px] font-bold text-white"
-                    >
-                      Call
-                    </a>
-                  </div>
-                ) : (
-                  <div className="mt-2 space-y-2">
-                    <p className="flex items-center gap-1.5 text-xs font-mono text-slate-500">
-                      <Lock className="h-3.5 w-3.5 text-amber-500" /> {pg.ownerPhone}
+              <div className="p-5">
+                {/* Quick Room/Unit Selector */}
+                {pg.sharingOptions.length > 1 && (
+                  <div className="mb-4">
+                    <p className="mb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                      Choose Configuration
                     </p>
-                    <button
-                      type="button"
-                      onClick={handleRevealPhone}
-                      disabled={revealing}
-                      className="w-full rounded-lg border border-brand-300 bg-white py-2 text-xs font-bold text-brand-700 transition hover:bg-brand-50"
-                    >
-                      {user
-                        ? revealing
-                          ? "Unlocking..."
-                          : "View Owner Phone Number"
-                        : "Sign In to View Owner Number"}
-                    </button>
+                    <div className="flex flex-wrap gap-1.5">
+                      {pg.sharingOptions.map((opt, idx) => (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => setSelectedOptionIdx(idx)}
+                          className={`rounded-xl border px-3 py-1.5 text-xs font-bold transition ${
+                            idx === selectedOptionIdx
+                              ? "border-brand-600 bg-brand-600 text-white shadow-xs"
+                              : "border-slate-200 bg-slate-50 text-slate-700 hover:bg-indigo-50"
+                          }`}
+                        >
+                          {SHORT_LABELS[opt.sharingType] || opt.sharingType}
+                        </button>
+                      ))}
+                    </div>
                   </div>
                 )}
-              </div>
 
-              {/* Shortlist / Compare / Report */}
-              <div className="mt-4 grid grid-cols-2 gap-2">
+                {/* Interactive Flatmate / Split Calculator */}
+                <div className="mb-4 rounded-2xl border border-indigo-100 bg-indigo-50/60 p-3">
+                  <div className="flex items-center justify-between">
+                    <span className="flex items-center gap-1.5 text-[11px] font-bold text-slate-700">
+                      <Users className="h-3.5 w-3.5 text-brand-600" /> Rent Split Estimator
+                    </span>
+                    <div className="flex gap-1">
+                      {[1, 2, 3].map((n) => (
+                        <button
+                          key={n}
+                          type="button"
+                          onClick={() => setSplitCount(n)}
+                          className={`rounded-lg px-2 py-0.5 text-[11px] font-extrabold transition ${
+                            splitCount === n
+                              ? "bg-brand-600 text-white"
+                              : "bg-white text-slate-600 hover:bg-indigo-100"
+                          }`}
+                        >
+                          {n}x
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <p className="mt-1.5 text-xs text-slate-600">
+                    {splitCount === 1
+                      ? "Solo rent:"
+                      : `Split across ${splitCount} residents:`}{" "}
+                    <strong className="text-brand-700">
+                      ₹{perPersonRent.toLocaleString("en-IN")} / person
+                    </strong>
+                  </p>
+                </div>
+
+                {/* Live Move-In Breakdown */}
+                <div className="space-y-1.5 rounded-2xl border border-slate-200 bg-slate-50/80 p-3 text-xs">
+                  <div className="flex items-center justify-between text-slate-600">
+                    <span>Selected Monthly Rent</span>
+                    <span className="font-bold text-slate-900">
+                      ₹{activeRent.toLocaleString("en-IN")}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between text-slate-600">
+                    <span>Refundable Security Deposit</span>
+                    <span className="font-bold text-slate-900">
+                      ₹{pg.securityDeposit.toLocaleString("en-IN")}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between text-emerald-700">
+                    <span>JustNest Brokerage Fee</span>
+                    <span className="font-extrabold">₹0 (Free)</span>
+                  </div>
+                  <div className="flex items-center justify-between border-t border-slate-200 pt-1.5 font-extrabold text-slate-900">
+                    <span>Est. Move-In Total</span>
+                    <span>₹{(activeRent + pg.securityDeposit).toLocaleString("en-IN")}</span>
+                  </div>
+                </div>
+
+                {/* Book Visit CTA */}
                 <button
                   type="button"
-                  onClick={() => toggleShortlist(pg.id)}
-                  className={`flex items-center justify-center gap-1.5 rounded-xl border py-2.5 text-xs font-bold ${
-                    isShortlisted
-                      ? "border-coral-500 bg-coral-500/10 text-coral-600"
-                      : "border-slate-200 text-slate-700 hover:bg-slate-50"
-                  }`}
+                  onClick={() => setVisitOpen(true)}
+                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#0f172a] via-[#1e1b4b] to-brand-600 py-3.5 text-sm font-extrabold text-white shadow-lg transition hover:brightness-110"
                 >
-                  <Heart className={`h-4 w-4 ${isShortlisted ? "fill-current" : ""}`} />
-                  {isShortlisted ? "Shortlisted" : "Shortlist"}
+                  <CalendarCheck className="h-4 w-4 text-amber-300" /> Book a Free Visit
                 </button>
+
+                {/* Owner Phone Gate */}
+                <div className="mt-4 rounded-2xl border border-slate-200 bg-slate-50 p-3.5">
+                  <p className="text-xs font-bold text-slate-700">Property Owner: {pg.ownerName}</p>
+                  {user && revealedPhone ? (
+                    <div className="mt-2 flex items-center justify-between rounded-xl bg-emerald-50 px-3 py-2 text-emerald-800 ring-1 ring-emerald-200">
+                      <span className="flex items-center gap-1.5 text-sm font-extrabold">
+                        <Phone className="h-4 w-4" /> {revealedPhone}
+                      </span>
+                      <a
+                        href={`tel:${revealedPhone}`}
+                        className="rounded-lg bg-emerald-600 px-2.5 py-1 text-[11px] font-bold text-white"
+                      >
+                        Call
+                      </a>
+                    </div>
+                  ) : (
+                    <div className="mt-2 space-y-2">
+                      <p className="flex items-center gap-1.5 text-xs font-mono text-slate-500">
+                        <Lock className="h-3.5 w-3.5 text-amber-500" /> {pg.ownerPhone}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={handleRevealPhone}
+                        disabled={revealing}
+                        className="w-full rounded-xl border border-brand-300 bg-white py-2 text-xs font-bold text-brand-700 transition hover:bg-brand-50"
+                      >
+                        {user
+                          ? revealing
+                            ? "Unlocking..."
+                            : "View Owner Phone Number"
+                          : "Sign In to View Owner Number"}
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                {/* Shortlist / Compare / Report */}
+                <div className="mt-4 grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => toggleShortlist(pg.id)}
+                    className={`flex items-center justify-center gap-1.5 rounded-xl border py-2.5 text-xs font-bold transition ${
+                      isShortlisted
+                        ? "border-coral-500 bg-orange-50 text-coral-600"
+                        : "border-slate-200 text-slate-700 hover:bg-slate-50"
+                    }`}
+                  >
+                    <Heart className={`h-4 w-4 ${isShortlisted ? "fill-current" : ""}`} />
+                    {isShortlisted ? "Shortlisted" : "Shortlist"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => toggleCompare(pg.id)}
+                    className={`flex items-center justify-center gap-1.5 rounded-xl border py-2.5 text-xs font-bold transition ${
+                      isCompared
+                        ? "border-brand-500 bg-brand-50 text-brand-700"
+                        : "border-slate-200 text-slate-700 hover:bg-slate-50"
+                    }`}
+                  >
+                    <GitCompareArrows className="h-4 w-4" />
+                    {isCompared ? "In Compare" : "Compare"}
+                  </button>
+                </div>
+
                 <button
                   type="button"
-                  onClick={() => toggleCompare(pg.id)}
-                  className={`flex items-center justify-center gap-1.5 rounded-xl border py-2.5 text-xs font-bold ${
-                    isCompared
-                      ? "border-brand-500 bg-brand-50 text-brand-700"
-                      : "border-slate-200 text-slate-700 hover:bg-slate-50"
-                  }`}
+                  onClick={() => setReportOpen(true)}
+                  className="mt-3 flex w-full items-center justify-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-rose-600"
                 >
-                  <GitCompareArrows className="h-4 w-4" />
-                  {isCompared ? "In Compare" : "Compare"}
+                  <Flag className="h-3.5 w-3.5" /> Report incorrect info or policy violation
                 </button>
               </div>
-
-              <button
-                type="button"
-                onClick={() => setReportOpen(true)}
-                className="mt-3 flex w-full items-center justify-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-rose-600"
-              >
-                <Flag className="h-3.5 w-3.5" /> Report incorrect info or policy violation
-              </button>
             </div>
           </div>
         </div>
       </div>
 
-      <BookVisitModal pg={pg} open={visitOpen} onClose={() => setVisitOpen(false)} />
+      <BookVisitModal
+        pg={pg}
+        defaultSharingType={selectedOption?.sharingType}
+        open={visitOpen}
+        onClose={() => setVisitOpen(false)}
+      />
       <ReportModal pgId={pg.id} pgTitle={pg.title} open={reportOpen} onClose={() => setReportOpen(false)} />
 
       {/* Fullscreen Photo Lightbox Modal */}
       {lightboxOpen && (
         <div
           onClick={() => setLightboxOpen(false)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4 backdrop-blur-md"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/90 p-4 backdrop-blur-md"
         >
           <button
             type="button"

@@ -9,8 +9,8 @@ export function JustNestLogo({ className = "h-9 w-9" }: { className?: string }) 
       className={className}
       aria-hidden="true"
     >
-      <rect width="40" height="40" rx="12" fill="url(#justnest_luxury_grad)" />
-      <rect x="0.75" y="0.75" width="38.5" height="38.5" rx="11.25" stroke="rgba(232,184,109,0.45)" strokeWidth="1.5" />
+      <rect width="40" height="40" rx="12" fill="url(#justnest_indigo_grad)" />
+      <rect x="0.75" y="0.75" width="38.5" height="38.5" rx="11.25" stroke="rgba(251,191,36,0.5)" strokeWidth="1.5" />
       <path
         d="M9 19.5L20 10.5L31 19.5"
         stroke="#FFFFFF"
@@ -24,11 +24,11 @@ export function JustNestLogo({ className = "h-9 w-9" }: { className?: string }) 
         strokeWidth="2.2"
         strokeLinecap="round"
       />
-      <circle cx="20" cy="22" r="3.2" fill="#E8B86D" />
+      <circle cx="20" cy="22" r="3.2" fill="#FBBF24" />
       <defs>
-        <linearGradient id="justnest_luxury_grad" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#0D7A70" />
-          <stop offset="1" stopColor="#062825" />
+        <linearGradient id="justnest_indigo_grad" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#4F46E5" />
+          <stop offset="1" stopColor="#0F172A" />
         </linearGradient>
       </defs>
     </svg>

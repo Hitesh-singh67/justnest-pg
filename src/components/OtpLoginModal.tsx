@@ -25,9 +25,9 @@ export function OtpLoginModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm">
       <div className="relative max-h-[92vh] w-full max-w-md overflow-y-auto rounded-2xl bg-white shadow-2xl">
-        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-stone-100 bg-gradient-to-r from-[#0b3b38] to-[#0d9488] px-6 py-4 text-white">
+        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-indigo-950/15 bg-gradient-to-r from-[#0f172a] via-[#1e1b4b] to-brand-600 px-6 py-4 text-white">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-teal-100">
+            <p className="text-xs font-semibold uppercase tracking-wider text-amber-300">
               JustNest • Secure Account
             </p>
             <h2 className="text-lg font-bold">Sign In or Create Account</h2>

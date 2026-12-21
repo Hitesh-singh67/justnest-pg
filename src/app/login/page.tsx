@@ -23,7 +23,7 @@ function LoginContent() {
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
       <div className="grid grid-cols-1 overflow-hidden rounded-3xl border border-stone-200 bg-white shadow-xl md:grid-cols-12">
         {/* Left Brand Panel */}
-        <div className="flex flex-col justify-between bg-gradient-to-br from-[#0b3b38] via-[#0f5b55] to-[#134e4a] p-7 text-white md:col-span-5 sm:p-9">
+        <div className="flex flex-col justify-between bg-gradient-to-br from-[#0f172a] via-[#1e1b4b] to-brand-700 p-7 text-white md:col-span-5 sm:p-9">
           <div>
             <div className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-bold ring-1 ring-white/25">
               <JustNestLogo className="h-5 w-5" /> JustNest • Pan-India Stays
@@ -31,28 +31,28 @@ function LoginContent() {
             <h1 className="mt-5 text-2xl font-extrabold leading-tight sm:text-3xl">
               Secure Access to Your JustNest Account.
             </h1>
-            <p className="mt-3 text-sm text-teal-100">
+            <p className="mt-3 text-sm text-indigo-100">
               Create your profile once with your mobile number, Gmail, city, and a strong
               password — then explore PGs, Apartments &amp; Independent Houses anywhere in India.
             </p>
 
-            <ul className="mt-6 space-y-3 text-xs font-medium text-teal-50">
+            <ul className="mt-6 space-y-3 text-xs font-medium text-indigo-50">
               <li className="flex items-start gap-2">
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#f4a261]" />
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
                 <span>Salted cryptographic password protection &amp; rate-limited login</span>
               </li>
               <li className="flex items-start gap-2">
-                <Lock className="mt-0.5 h-4 w-4 shrink-0 text-[#f4a261]" />
+                <Lock className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
                 <span>Owner phone numbers stay masked for unauthenticated visitors</span>
               </li>
               <li className="flex items-start gap-2">
-                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#f4a261]" />
+                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
                 <span>Verified PGs, Apartments &amp; Independent Houses across India</span>
               </li>
             </ul>
           </div>
 
-          <p className="mt-8 text-[11px] text-teal-200">
+          <p className="mt-8 text-[11px] text-indigo-200">
             By continuing, you agree to JustNest&apos;s verified community guidelines.
           </p>
         </div>

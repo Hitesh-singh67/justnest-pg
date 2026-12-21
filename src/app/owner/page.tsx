@@ -110,7 +110,7 @@ export default function OwnerDashboardPage() {
             onClick={() =>
               openLoginModal("OWNER", "Sign in as a Property Owner to manage your listings.")
             }
-            className="mt-6 rounded-xl bg-[#082220] px-6 py-3 text-sm font-bold text-white hover:bg-brand-600"
+            className="mt-6 rounded-xl bg-indigo-950 px-6 py-3 text-sm font-bold text-white hover:bg-brand-600"
           >
             Sign In as Property Owner
           </button>
@@ -134,7 +134,7 @@ export default function OwnerDashboardPage() {
             setEditingPg(null);
             setTab("ADD");
           }}
-          className="inline-flex items-center gap-2 rounded-xl bg-[#082220] px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-brand-600"
+          className="inline-flex items-center gap-2 rounded-xl bg-indigo-950 px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-brand-600"
         >
           <PlusCircle className="h-4 w-4" /> Add Property
         </button>

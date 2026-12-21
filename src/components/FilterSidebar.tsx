@@ -26,10 +26,10 @@ export function FilterSidebar({ filters, onChange, onReset }: Props) {
 
   return (
     <aside className="space-y-5 rounded-3xl border border-stone-200/90 bg-white p-5 shadow-sm">
-      <div className="flex items-center justify-between border-b border-stone-100 pb-3">
+      <div className="flex items-center justify-between border-b border-indigo-100 pb-3">
         <div className="flex items-center gap-2">
           <SlidersHorizontal className="h-4 w-4 text-brand-500" />
-          <h2 className="text-sm font-extrabold text-[#082220]">Smart Filters</h2>
+          <h2 className="text-sm font-extrabold text-slate-900">Smart Filters</h2>
         </div>
         <button
           type="button"
@@ -62,8 +62,8 @@ export function FilterSidebar({ filters, onChange, onReset }: Props) {
                 onClick={() => update("propertyType", item.val)}
                 className={`rounded-xl border px-2.5 py-2 text-xs font-bold transition ${
                   active
-                    ? "border-[#082220] bg-[#082220] text-white"
-                    : "border-stone-200 text-slate-600 hover:bg-stone-50"
+                    ? "border-indigo-950 bg-indigo-950 text-white"
+                    : "border-slate-200 text-slate-600 hover:bg-indigo-50/40"
                 }`}
               >
                 {item.label}
@@ -169,8 +169,8 @@ export function FilterSidebar({ filters, onChange, onReset }: Props) {
                 onClick={() => update("maxRent", b.max)}
                 className={`rounded-lg border py-1 text-[10px] font-bold transition ${
                   active
-                    ? "border-[#061c1a] bg-[#061c1a] text-white"
-                    : "border-stone-200 text-slate-600 hover:bg-stone-50"
+                    ? "border-indigo-950 bg-indigo-950 text-white"
+                    : "border-slate-200 text-slate-600 hover:bg-indigo-50/40"
                 }`}
               >
                 {b.label}

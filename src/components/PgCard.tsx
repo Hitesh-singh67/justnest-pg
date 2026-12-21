@@ -29,17 +29,17 @@ const PROPERTY_BADGE: Record<
 > = {
   PG: {
     label: "PG & Co-Living",
-    cls: "bg-[#061c1a]/85 text-white ring-1 ring-white/20 backdrop-blur-md",
+    cls: "bg-slate-900/85 text-white ring-1 ring-white/20 backdrop-blur-md",
     icon: Users,
   },
   APARTMENT: {
     label: "Apartment",
-    cls: "bg-indigo-950/85 text-indigo-100 ring-1 ring-indigo-300/30 backdrop-blur-md",
+    cls: "bg-indigo-700/90 text-white ring-1 ring-indigo-300/30 backdrop-blur-md",
     icon: Building2,
   },
   INDEPENDENT_HOUSE: {
     label: "Independent House",
-    cls: "bg-amber-950/85 text-[#e8b86d] ring-1 ring-[#e8b86d]/40 backdrop-blur-md",
+    cls: "bg-amber-950/90 text-amber-300 ring-1 ring-amber-300/40 backdrop-blur-md",
     icon: Home,
   },
 };
@@ -47,9 +47,9 @@ const PROPERTY_BADGE: Record<
 const GENDER_BADGE: Record<string, { label: string; cls: string }> = {
   BOYS: { label: "Boys", cls: "bg-sky-50 text-sky-800 ring-sky-200" },
   GIRLS: { label: "Girls", cls: "bg-rose-50 text-rose-700 ring-rose-200" },
-  CO_LIVING: { label: "Co-Living", cls: "bg-teal-50 text-teal-800 ring-teal-200" },
+  CO_LIVING: { label: "Co-Living", cls: "bg-indigo-50 text-indigo-800 ring-indigo-200" },
   FAMILY: { label: "Family / Pro", cls: "bg-amber-50 text-amber-800 ring-amber-200" },
-  ALL: { label: "Anyone", cls: "bg-stone-100 text-stone-800 ring-stone-200" },
+  ALL: { label: "Anyone", cls: "bg-slate-100 text-slate-800 ring-slate-200" },
 };
 
 export const SHARING_LABEL: Record<string, string> = {
@@ -145,7 +145,7 @@ export function PgCard({
           <span
             className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-bold tracking-wide ${pBadge.cls}`}
           >
-            <PropIcon className="h-3 w-3 text-[#e8b86d]" /> {pBadge.label}
+            <PropIcon className="h-3 w-3 text-amber-300" /> {pBadge.label}
           </span>
           <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ring-1 ${g.cls}`}>
             {g.label}
@@ -180,7 +180,7 @@ export function PgCard({
                   setPhotoIdx(idx);
                 }}
                 className={`h-1.5 rounded-full transition-all ${
-                  idx === photoIdx ? "w-4 bg-[#e8b86d]" : "w-1.5 bg-white/60 hover:bg-white"
+                  idx === photoIdx ? "w-4 bg-amber-300" : "w-1.5 bg-white/60 hover:bg-white"
                 }`}
               />
             ))}
@@ -203,7 +203,7 @@ export function PgCard({
             )}
           </div>
           <span className="inline-flex items-center gap-1 rounded-lg bg-black/75 px-2 py-0.5 text-xs font-extrabold text-white backdrop-blur-sm">
-            <Star className="h-3 w-3 fill-[#e8b86d] text-[#e8b86d]" />
+            <Star className="h-3 w-3 fill-amber-300 text-amber-300" />
             {pg.avgRating > 0 ? pg.avgRating.toFixed(1) : "New"}
           </span>
         </div>
@@ -213,7 +213,7 @@ export function PgCard({
       <div className="flex flex-1 flex-col p-4 sm:p-5">
         <div className="flex items-start justify-between gap-2">
           <Link href={`/pg/${pg.slug}`} className="hover:text-brand-600">
-            <h3 className="line-clamp-1 text-base font-extrabold tracking-tight text-[#061c1a]">
+            <h3 className="line-clamp-1 text-base font-extrabold tracking-tight text-slate-900">
               {pg.title}
             </h3>
           </Link>
@@ -252,17 +252,17 @@ export function PgCard({
             </span>
           )}
           {pg.wifi && (
-            <span className="inline-flex items-center gap-1 rounded-lg bg-teal-50 px-2 py-0.5 text-teal-800">
+            <span className="inline-flex items-center gap-1 rounded-lg bg-indigo-50 px-2 py-0.5 text-indigo-800">
               <Wifi className="h-3 w-3" /> WiFi
             </span>
           )}
-          <span className="inline-flex items-center gap-1 rounded-lg bg-stone-100 px-2 py-0.5 text-slate-700">
+          <span className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-2 py-0.5 text-slate-700">
             <Clock className="h-3 w-3" /> {pg.curfewTime}
           </span>
         </div>
 
         {/* Pricing + CTA Footer */}
-        <div className="mt-auto flex items-center justify-between border-t border-stone-100 pt-3.5 mt-4">
+        <div className="mt-auto flex items-center justify-between border-t border-slate-100 pt-3.5 mt-4">
           <div>
             <div className="flex items-center gap-1.5">
               <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
@@ -272,7 +272,7 @@ export function PgCard({
                 ₹0 Brokerage
               </span>
             </div>
-            <p className="text-lg font-black text-[#061c1a]">
+            <p className="text-lg font-black text-slate-900">
               ₹{pg.startingRent.toLocaleString("en-IN")}
               <span className="text-xs font-medium text-slate-500">/mo</span>
             </p>
@@ -305,7 +305,7 @@ export function PgCard({
             </button>
             <Link
               href={`/pg/${pg.slug}`}
-              className="rounded-xl bg-gradient-to-r from-[#061c1a] to-[#0d5c55] px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:brightness-110"
+              className="rounded-xl bg-gradient-to-r from-[#0f172a] via-[#1e1b4b] to-brand-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:brightness-110"
             >
               View Home
             </Link>

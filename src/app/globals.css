@@ -1,24 +1,28 @@
 @import "tailwindcss";
 
 @theme {
-  --color-brand-50: #effcf9;
-  --color-brand-100: #d5f5ef;
-  --color-brand-200: #a7ebe0;
-  --color-brand-500: #0d7a70;
-  --color-brand-600: #0a5e56;
-  --color-brand-700: #084b45;
-  --color-brand-900: #062825;
-  --color-gold-400: #e8b86d;
-  --color-gold-500: #d69e4e;
-  --color-gold-600: #b88134;
-  --color-coral-500: #e06d53;
-  --color-coral-600: #c8583e;
-  --color-emerald-500: #0fa968;
+  --color-brand-50: #eef2ff;
+  --color-brand-100: #e0e7ff;
+  --color-brand-200: #c7d2fe;
+  --color-brand-500: #4f46e5;
+  --color-brand-600: #4338ca;
+  --color-brand-700: #3730a3;
+  --color-brand-900: #1e1b4b;
+  --color-gold-400: #fbbf24;
+  --color-gold-500: #f59e0b;
+  --color-gold-600: #d97706;
+  --color-coral-500: #f97316;
+  --color-coral-600: #ea580c;
+  --color-emerald-500: #10b981;
 }
 
 :root {
-  --background: #f8f6f1;
-  --foreground: #0d1a19;
+  --background: #f8f7fc;
+  --foreground: #0f172a;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
@@ -34,8 +38,8 @@ body {
 
 .bg-arch-grid {
   background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+    linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
   background-size: 44px 44px;
 }
 
@@ -62,9 +66,9 @@ body {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: #c7d2fe;
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: #818cf8;
 }

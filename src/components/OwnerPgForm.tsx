@@ -286,7 +286,7 @@ export function OwnerPgForm({
           <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-bold text-emerald-700">
             <ShieldCheck className="h-3.5 w-3.5" /> Pan-India Residential Rentals (PGs, Apartments &amp; Independent Houses)
           </span>
-          <h2 className="mt-1.5 text-xl font-extrabold text-[#082220]">
+          <h2 className="mt-1.5 text-xl font-extrabold text-slate-900">
             {isEditing ? "Edit Property Listing" : "List a Property on JustNest"}
           </h2>
         </div>
@@ -324,7 +324,7 @@ export function OwnerPgForm({
             disabled={isEditing}
             value={propertyType}
             onChange={(e) => handlePropertyTypeChange(e.target.value as PropertyType)}
-            className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm font-bold text-[#082220]"
+            className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm font-bold text-slate-900"
           >
             <option value="PG">PG / Co-Living</option>
             <option value="APARTMENT">Apartment / Flat</option>
@@ -765,7 +765,7 @@ export function OwnerPgForm({
       <button
         type="submit"
         disabled={submitting}
-        className="w-full rounded-xl bg-[#082220] py-3 text-sm font-bold text-white shadow-md transition hover:bg-brand-600 disabled:opacity-50"
+        className="w-full rounded-xl bg-indigo-950 py-3 text-sm font-bold text-white shadow-md transition hover:bg-brand-600 disabled:opacity-50"
       >
         {submitting
           ? "Validating & Saving..."

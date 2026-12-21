@@ -149,7 +149,7 @@ export function PgMap({
       const active = pg.id === activePgId || pg.id === selectedPg?.id;
       const icon = L.divIcon({
         className: "justnest-pg-marker",
-        html: `<div style="background:${active ? "#e8b86d" : "#061c1a"};color:${active ? "#041412" : "#fff"};font-weight:800;font-size:11px;padding:5px 10px;border-radius:9999px;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,0.32);border:2px solid #fff;">₹${pg.startingRent.toLocaleString("en-IN")}</div>`,
+        html: `<div style="background:${active ? "#fbbf24" : "#1e1b4b"};color:${active ? "#0f172a" : "#fff"};font-weight:800;font-size:11px;padding:5px 10px;border-radius:9999px;white-space:nowrap;box-shadow:0 4px 12px rgba(15,23,42,0.35);border:2px solid #fff;">₹${pg.startingRent.toLocaleString("en-IN")}</div>`,
         iconSize: [74, 28],
         iconAnchor: [37, 14],
       });
@@ -174,12 +174,12 @@ export function PgMap({
   }, [apiKey, leafletLoaded, pgs, activePgId, selectedPg, onSelectPg]);
 
   return (
-    <div className={`relative overflow-hidden rounded-3xl border border-stone-200 bg-stone-100 shadow-lg ${heightClass}`}>
-      <div className="flex items-center justify-between border-b border-stone-200 bg-[#061c1a] px-4 py-2.5 text-white">
+    <div className={`relative overflow-hidden rounded-3xl border border-indigo-100 bg-slate-100 shadow-lg ${heightClass}`}>
+      <div className="flex items-center justify-between border-b border-indigo-950/20 bg-gradient-to-r from-[#0f172a] to-[#1e1b4b] px-4 py-2.5 text-white">
         <span className="flex items-center gap-1.5 text-xs font-bold">
-          <MapPin className="h-3.5 w-3.5 text-[#e8b86d]" /> Interactive Location Map
+          <MapPin className="h-3.5 w-3.5 text-amber-300" /> Interactive Location Map
         </span>
-        <span className="text-[11px] text-teal-200">{pgs.length} pins</span>
+        <span className="text-[11px] text-indigo-200">{pgs.length} pins</span>
       </div>
       <div ref={mapContainerRef} className="h-[calc(100%-40px)] w-full z-0" />
 
@@ -208,12 +208,12 @@ export function PgMap({
                   {focusedPg.isFieldVerified && (
                     <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
                   )}
-                  <p className="truncate text-xs font-extrabold text-[#061c1a]">{focusedPg.title}</p>
+                  <p className="truncate text-xs font-extrabold text-slate-900">{focusedPg.title}</p>
                 </div>
                 <p className="mt-0.5 flex items-center gap-1 truncate text-[11px] text-slate-500">
                   <MapPin className="h-3 w-3 shrink-0 text-brand-500" />
                   {focusedPg.locality}, {focusedPg.city} •{" "}
-                  <strong className="text-[#061c1a]">
+                  <strong className="text-slate-900">
                     ₹{focusedPg.startingRent.toLocaleString("en-IN")}/mo
                   </strong>
                 </p>
@@ -224,14 +224,14 @@ export function PgMap({
                 href={`https://www.google.com/maps/search/?api=1&query=${focusedPg.latitude},${focusedPg.longitude}`}
                 target="_blank"
                 rel="noreferrer"
-                className="rounded-xl border border-stone-200 p-2 text-slate-600 hover:bg-stone-50"
+                className="rounded-xl border border-slate-200 p-2 text-slate-600 hover:bg-slate-50"
                 title="Open directions in Google Maps"
               >
                 <ExternalLink className="h-3.5 w-3.5" />
               </a>
               <Link
                 href={`/pg/${focusedPg.slug}`}
-                className="rounded-xl bg-[#061c1a] px-3 py-2 text-xs font-bold text-white hover:bg-brand-600"
+                className="rounded-xl bg-indigo-950 px-3 py-2 text-xs font-bold text-white hover:bg-brand-600"
               >
                 View Home
               </Link>

@@ -15,16 +15,18 @@ const SLOTS = [
 
 export function BookVisitModal({
   pg,
+  defaultSharingType,
   open,
   onClose,
 }: {
   pg: PgListingDTO;
+  defaultSharingType?: SharingType;
   open: boolean;
   onClose: () => void;
 }) {
   const { user, openLoginModal, showToast } = useApp();
   const [sharingType, setSharingType] = useState<SharingType>(
-    pg.sharingOptions[0]?.sharingType || "DOUBLE"
+    defaultSharingType || pg.sharingOptions[0]?.sharingType || "DOUBLE"
   );
   const [preferredDate, setPreferredDate] = useState(() => {
     const d = new Date(Date.now() + 86400000);
@@ -76,7 +78,7 @@ export function BookVisitModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm">
       <div className="w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-2xl">
-        <div className="flex items-center justify-between border-b border-slate-100 bg-brand-600 px-5 py-4 text-white">
+        <div className="flex items-center justify-between border-b border-indigo-950/15 bg-gradient-to-r from-[#0f172a] via-[#1e1b4b] to-brand-600 px-5 py-4 text-white">
           <div className="flex items-center gap-2">
             <CalendarCheck className="h-5 w-5" />
             <div>
