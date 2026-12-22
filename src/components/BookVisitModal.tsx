@@ -76,14 +76,14 @@ export function BookVisitModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm">
-      <div className="w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-2xl">
-        <div className="flex items-center justify-between border-b border-indigo-950/15 bg-gradient-to-r from-[#0f172a] via-[#1e1b4b] to-brand-600 px-5 py-4 text-white">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#1a120d]/65 p-4 backdrop-blur-sm">
+      <div className="w-full max-w-md overflow-hidden rounded-2xl border border-[#e6dac9] bg-[#fffdf9] shadow-2xl">
+        <div className="flex items-center justify-between border-b border-[#e6dac9]/20 bg-gradient-to-r from-[#1e1510] via-[#3a281d] to-brand-600 px-5 py-4 text-white">
           <div className="flex items-center gap-2">
-            <CalendarCheck className="h-5 w-5" />
+            <CalendarCheck className="h-5 w-5 text-[#f3c89b]" />
             <div>
-              <h3 className="text-base font-bold">Schedule a Property Visit</h3>
-              <p className="text-xs text-brand-100 line-clamp-1">{pg.title}</p>
+              <h3 className="font-editorial text-lg font-bold">Schedule a Property Visit</h3>
+              <p className="text-xs text-[#e6d5c3] line-clamp-1">{pg.title}</p>
             </div>
           </div>
           <button

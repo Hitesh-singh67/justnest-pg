@@ -147,22 +147,22 @@ export function QuickCommandModal({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-xl overflow-hidden rounded-3xl border border-indigo-200/30 bg-white shadow-2xl"
+        className="w-full max-w-xl overflow-hidden rounded-3xl border border-[#e6dac9] bg-[#fffdf9] shadow-2xl"
       >
-        <div className="flex items-center gap-3 border-b border-indigo-100 bg-gradient-to-r from-[#0f172a] via-[#1e1b4b] to-brand-700 px-4 py-3.5 text-white">
-          <Search className="h-4 w-4 text-amber-300" />
+        <div className="flex items-center gap-3 border-b border-[#e6dac9] bg-gradient-to-r from-[#1e1510] via-[#3a281d] to-[#5e3d28] px-4 py-3.5 text-white">
+          <Search className="h-4 w-4 text-[#f3c89b]" />
           <input
             autoFocus
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Jump to city (Bengaluru, Mumbai...), Apartments, Houses, PGs..."
-            className="w-full bg-transparent text-sm text-white placeholder:text-indigo-200/70 outline-none"
+            className="w-full bg-transparent text-sm text-white placeholder:text-[#e6d5c3]/75 outline-none"
           />
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg bg-white/10 p-1.5 text-indigo-100 hover:bg-white/20 hover:text-white"
+            className="rounded-lg bg-white/10 p-1.5 text-[#e6d5c3] hover:bg-white/20 hover:text-white"
             aria-label="Close command palette"
           >
             <X className="h-4 w-4" />
@@ -171,8 +171,8 @@ export function QuickCommandModal({
 
         <div className="max-h-80 overflow-y-auto p-2">
           {filtered.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-8 text-center text-xs text-slate-500">
-              <Compass className="mb-2 h-6 w-6 text-brand-400" />
+            <div className="flex flex-col items-center justify-center py-8 text-center text-xs text-[#786557]">
+              <Compass className="mb-2 h-6 w-6 text-brand-500" />
               No direct match. Press below to search &ldquo;{query}&rdquo; across India.
               <button
                 type="button"
@@ -199,20 +199,20 @@ export function QuickCommandModal({
                     onClose();
                   }}
                   className={`flex w-full items-center justify-between rounded-2xl px-3.5 py-2.5 text-left transition ${
-                    active ? "bg-indigo-50 text-brand-800" : "text-slate-700 hover:bg-slate-50"
+                    active ? "bg-[#fbf5ee] text-brand-700" : "text-[#201814] hover:bg-[#f6efe4]/70"
                   }`}
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <div
                       className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
-                        active ? "bg-brand-600 text-white" : "bg-slate-100 text-slate-600"
+                        active ? "bg-brand-600 text-white" : "bg-[#f6efe4] text-[#786557]"
                       }`}
                     >
                       <Icon className="h-4 w-4" />
                     </div>
                     <div className="min-w-0">
                       <p className="truncate text-xs font-extrabold">{item.label}</p>
-                      <p className="truncate text-[11px] text-slate-500">{item.subtitle}</p>
+                      <p className="truncate text-[11px] text-[#786557]">{item.subtitle}</p>
                     </div>
                   </div>
                   <div className="ml-2 flex shrink-0 items-center gap-2">

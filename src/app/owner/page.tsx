@@ -98,10 +98,10 @@ export default function OwnerDashboardPage() {
   if (!user || (user.role !== "OWNER" && user.role !== "ADMIN")) {
     return (
       <div className="mx-auto max-w-xl px-4 py-16 text-center">
-        <div className="rounded-3xl border border-slate-200 bg-white p-8 shadow-sm">
+        <div className="rounded-3xl border border-[#e6dac9] bg-[#fffdf9] p-8 shadow-sm">
           <Building2 className="mx-auto h-12 w-12 text-brand-500" />
-          <h1 className="mt-4 text-2xl font-extrabold text-slate-900">Property Owner Dashboard</h1>
-          <p className="mt-2 text-sm text-slate-600">
+          <h1 className="font-editorial mt-4 text-2xl font-bold text-[#201814]">Property Owner Dashboard</h1>
+          <p className="mt-2 text-sm text-[#786557]">
             List your PG, Apartment, or Independent House, update vacant rooms/units in real time,
             and manage tenant visits &amp; leads.
           </p>
@@ -110,7 +110,7 @@ export default function OwnerDashboardPage() {
             onClick={() =>
               openLoginModal("OWNER", "Sign in as a Property Owner to manage your listings.")
             }
-            className="mt-6 rounded-xl bg-indigo-950 px-6 py-3 text-sm font-bold text-white hover:bg-brand-600"
+            className="mt-6 rounded-xl bg-[#261b15] px-6 py-3 text-sm font-bold text-white hover:bg-brand-600"
           >
             Sign In as Property Owner
           </button>
@@ -126,7 +126,7 @@ export default function OwnerDashboardPage() {
           <p className="text-xs font-bold uppercase tracking-wider text-brand-600">
             Owner Workspace • {user.name}
           </p>
-          <h1 className="text-2xl font-extrabold text-slate-900">Manage Your Properties &amp; Leads</h1>
+          <h1 className="font-editorial text-2xl font-bold text-[#201814]">Manage Your Properties &amp; Leads</h1>
         </div>
         <button
           type="button"
@@ -134,7 +134,7 @@ export default function OwnerDashboardPage() {
             setEditingPg(null);
             setTab("ADD");
           }}
-          className="inline-flex items-center gap-2 rounded-xl bg-indigo-950 px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-brand-600"
+          className="inline-flex items-center gap-2 rounded-xl bg-[#261b15] px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-brand-600"
         >
           <PlusCircle className="h-4 w-4" /> Add Property
         </button>
@@ -142,28 +142,28 @@ export default function OwnerDashboardPage() {
 
       {/* KPI Cards */}
       <div className="mb-6 grid grid-cols-2 gap-4 md:grid-cols-4">
-        <div className="rounded-2xl border border-slate-200 bg-white p-4">
-          <p className="text-xs font-semibold text-slate-500">Your Properties</p>
-          <p className="mt-1 text-2xl font-extrabold text-slate-900">{listings.length}</p>
+        <div className="rounded-2xl border border-[#e6dac9] bg-[#fffdf9] p-4">
+          <p className="text-xs font-semibold text-[#786557]">Your Properties</p>
+          <p className="mt-1 text-2xl font-extrabold text-[#201814]">{listings.length}</p>
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-4">
-          <p className="text-xs font-semibold text-slate-500">Vacant Beds / Units</p>
+        <div className="rounded-2xl border border-[#e6dac9] bg-[#fffdf9] p-4">
+          <p className="text-xs font-semibold text-[#786557]">Vacant Beds / Units</p>
           <p className="mt-1 text-2xl font-extrabold text-emerald-600">
             {listings.reduce((s, p) => s + p.totalAvailableBeds, 0)}
           </p>
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-4">
-          <p className="text-xs font-semibold text-slate-500">Visit Requests</p>
+        <div className="rounded-2xl border border-[#e6dac9] bg-[#fffdf9] p-4">
+          <p className="text-xs font-semibold text-[#786557]">Visit Requests</p>
           <p className="mt-1 text-2xl font-extrabold text-brand-600">{visits.length}</p>
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-4">
-          <p className="text-xs font-semibold text-slate-500">Tenant Leads</p>
+        <div className="rounded-2xl border border-[#e6dac9] bg-[#fffdf9] p-4">
+          <p className="text-xs font-semibold text-[#786557]">Tenant Leads</p>
           <p className="mt-1 text-2xl font-extrabold text-coral-500">{leads.length}</p>
         </div>
       </div>
 
       {/* Tabs */}
-      <div className="mb-6 flex flex-wrap gap-2 border-b border-slate-200 pb-3">
+      <div className="mb-6 flex flex-wrap gap-2 border-b border-[#e6dac9] pb-3">
         {[
           { id: "LISTINGS", label: `My Properties (${listings.length})`, icon: BedDouble },
           { id: "ADD", label: editingPg ? "Edit Property" : "Add Property", icon: PlusCircle },
@@ -176,8 +176,8 @@ export default function OwnerDashboardPage() {
             onClick={() => setTab(t.id as typeof tab)}
             className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold transition ${
               tab === t.id
-                ? "bg-brand-600 text-white shadow-sm"
-                : "bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50"
+                ? "bg-[#261b15] text-white shadow-sm"
+                : "bg-[#fffdf9] text-[#786557] ring-1 ring-[#e6dac9] hover:bg-[#fbf5ee]"
             }`}
           >
             <t.icon className="h-4 w-4" />

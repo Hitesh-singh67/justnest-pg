@@ -141,25 +141,25 @@ function CompareContent() {
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="text-xs font-bold uppercase tracking-wider text-brand-600">
-            Side-by-Side PG Comparison
+            Side-by-Side Residence Comparison
           </p>
-          <h1 className="text-2xl font-extrabold text-slate-900">Compare up to 3 PGs</h1>
+          <h1 className="font-editorial text-2xl font-bold text-[#201814]">Compare up to 3 Homes</h1>
         </div>
         <div className="flex items-center gap-2">
           {pgs.length > 0 && (
             <button
               type="button"
               onClick={clearCompare}
-              className="rounded-xl border border-slate-200 px-3.5 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50"
+              className="rounded-xl border border-[#e6dac9] bg-[#fffdf9] px-3.5 py-2 text-xs font-bold text-[#786557] hover:bg-[#fbf5ee]"
             >
               Clear Selection
             </button>
           )}
           <Link
             href="/search"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-brand-500 px-4 py-2 text-xs font-bold text-white"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#261b15] px-4 py-2 text-xs font-bold text-white hover:bg-brand-600"
           >
-            <Plus className="h-4 w-4" /> Add PG to Compare
+            <Plus className="h-4 w-4" /> Add Home to Compare
           </Link>
         </div>
       </div>
@@ -174,17 +174,17 @@ function CompareContent() {
         <ErrorState message={error} onRetry={() => window.location.reload()} />
       ) : pgs.length === 0 ? (
         <EmptyState
-          title="No PGs selected to compare"
-          description="Click 'Compare' on up to 3 PG listings in Meerut or Gurugram to inspect rent, food, curfew, and amenities side-by-side."
-          actionLabel="Browse Verified PGs"
+          title="No residences selected to compare"
+          description="Click 'Compare' on up to 3 verified PGs, Apartments, or Independent Houses across India to inspect rent, amenities, and commute side-by-side."
+          actionLabel="Browse Verified Homes"
           onAction={() => (window.location.href = "/search")}
         />
       ) : (
-        <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div className="overflow-x-auto rounded-2xl border border-[#e6dac9] bg-[#fffdf9] shadow-sm">
           <table className="w-full min-w-[680px] border-collapse text-left text-sm">
             <thead>
-              <tr className="border-b border-slate-200 bg-slate-50/70">
-                <th className="w-48 p-4 text-xs font-bold uppercase tracking-wider text-slate-500">
+              <tr className="border-b border-[#e6dac9] bg-[#fbf5ee]/70">
+                <th className="w-48 p-4 text-xs font-bold uppercase tracking-wider text-[#786557]">
                   <div className="flex items-center gap-1.5">
                     <GitCompareArrows className="h-4 w-4 text-brand-500" />
                     Parameter
@@ -192,7 +192,7 @@ function CompareContent() {
                 </th>
                 {pgs.map((pg) => (
                   <th key={pg.id} className="w-64 p-4 align-top">
-                    <div className="relative overflow-hidden rounded-xl border border-slate-200 bg-white p-2.5">
+                    <div className="relative overflow-hidden rounded-xl border border-[#e6dac9] bg-[#fffdf9] p-2.5">
                       <button
                         type="button"
                         onClick={() => toggleCompare(pg.id)}

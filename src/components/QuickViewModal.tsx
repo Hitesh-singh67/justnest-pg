@@ -70,12 +70,12 @@ export function QuickViewModal({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="animate-fade-up relative grid w-full max-w-3xl grid-cols-1 overflow-hidden rounded-3xl border border-indigo-200/30 bg-white shadow-2xl md:grid-cols-12"
+        className="animate-fade-up relative grid w-full max-w-3xl grid-cols-1 overflow-hidden rounded-3xl border border-[#e6dac9] bg-[#fffdf9] shadow-2xl md:grid-cols-12"
       >
         {/* Left Photo Carousel */}
-        <div className="relative h-64 bg-slate-900 md:col-span-6 md:h-auto md:min-h-[380px]">
+        <div className="relative h-64 bg-[#1e1510] md:col-span-6 md:h-auto md:min-h-[380px]">
           <img src={photos[idx] || photos[0]} alt={pg.title} className="h-full w-full object-cover" />
-          <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-black/25" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#1a120d]/85 via-transparent to-black/25" />
 
           {photos.length > 1 && (
             <>
@@ -111,10 +111,10 @@ export function QuickViewModal({
           </div>
 
           <div className="absolute bottom-3 left-3 right-3 text-white">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-amber-300">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#f3c89b]">
               {pg.locality}, {pg.city}
             </p>
-            <p className="text-xs text-indigo-100">
+            <p className="text-xs text-[#e6d5c3]">
               {pg.distanceToLandmarkKm} km from {pg.nearestCollegeOrOffice}
             </p>
           </div>
@@ -124,37 +124,37 @@ export function QuickViewModal({
         <div className="flex flex-col justify-between p-6 md:col-span-6">
           <div>
             <div className="flex items-start justify-between gap-2">
-              <h3 className="text-lg font-black leading-snug text-slate-900">{pg.title}</h3>
+              <h3 className="font-editorial text-xl font-bold leading-snug text-[#201814]">{pg.title}</h3>
               <button
                 type="button"
                 onClick={onClose}
-                className="rounded-xl p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                className="rounded-xl p-1.5 text-[#786557] hover:bg-[#fbf5ee] hover:text-[#201814]"
                 aria-label="Close quick peek"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
-            <p className="mt-1 flex items-center gap-1 text-xs text-slate-500">
+            <p className="mt-1 flex items-center gap-1 text-xs text-[#786557]">
               <MapPin className="h-3.5 w-3.5 text-brand-500" /> {pg.address}
             </p>
 
-            <p className="mt-3 line-clamp-3 text-xs leading-relaxed text-slate-600">
+            <p className="mt-3 line-clamp-3 text-xs leading-relaxed text-[#5c4b40]">
               {pg.description}
             </p>
 
             {/* Configurations */}
             <div className="mt-4 space-y-1.5">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-[#786557]">
                 Available Options
               </p>
               <div className="grid grid-cols-1 gap-1.5">
                 {pg.sharingOptions.map((opt) => (
                   <div
                     key={opt.id}
-                    className="flex items-center justify-between rounded-xl border border-indigo-100 bg-indigo-50/40 px-3 py-2 text-xs"
+                    className="flex items-center justify-between rounded-xl border border-[#e6dac9] bg-[#fbf5ee] px-3 py-2 text-xs"
                   >
-                    <span className="font-bold text-slate-800">
+                    <span className="font-bold text-[#201814]">
                       {SHARING_TEXT[opt.sharingType] || opt.sharingType}
                     </span>
                     <span className="font-black text-brand-700">
@@ -166,7 +166,7 @@ export function QuickViewModal({
             </div>
 
             {/* Key Perks */}
-            <div className="mt-4 flex flex-wrap gap-1.5 text-[11px] font-semibold text-slate-600">
+            <div className="mt-4 flex flex-wrap gap-1.5 text-[11px] font-semibold text-[#5c4b40]">
               {pg.foodIncluded && (
                 <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-2 py-1 text-emerald-700">
                   <Utensils className="h-3 w-3" /> Meals
@@ -178,23 +178,23 @@ export function QuickViewModal({
                 </span>
               )}
               {pg.wifi && (
-                <span className="inline-flex items-center gap-1 rounded-lg bg-indigo-50 px-2 py-1 text-indigo-700">
+                <span className="inline-flex items-center gap-1 rounded-lg bg-[#fbf5ee] px-2 py-1 text-brand-700 ring-1 ring-[#e6dac9]">
                   <Wifi className="h-3 w-3" /> WiFi
                 </span>
               )}
-              <span className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-2 py-1">
+              <span className="inline-flex items-center gap-1 rounded-lg bg-[#f6efe4] px-2 py-1">
                 <Clock className="h-3 w-3" /> {pg.curfewTime}
               </span>
-              <span className="inline-flex items-center gap-1 rounded-lg bg-amber-50 px-2 py-1 text-amber-800">
+              <span className="inline-flex items-center gap-1 rounded-lg bg-[#fbf5ee] px-2 py-1 text-[#9a5420]">
                 <BedDouble className="h-3 w-3" /> {pg.totalAvailableBeds} ready
               </span>
             </div>
           </div>
 
-          <div className="mt-5 border-t border-slate-100 pt-4">
+          <div className="mt-5 border-t border-[#efe6d8] pt-4">
             <div className="mb-3 flex items-center justify-between text-xs">
-              <span className="text-slate-500">
-                Security Deposit: <strong className="text-slate-800">₹{pg.securityDeposit.toLocaleString("en-IN")}</strong>
+              <span className="text-[#786557]">
+                Security Deposit: <strong className="text-[#201814]">₹{pg.securityDeposit.toLocaleString("en-IN")}</strong>
               </span>
               <span className="inline-flex items-center gap-1 font-extrabold text-emerald-700">
                 <Sparkles className="h-3 w-3" /> ₹0 Brokerage
@@ -207,7 +207,7 @@ export function QuickViewModal({
                 className={`rounded-xl border p-2.5 transition ${
                   isShortlisted
                     ? "border-coral-500 bg-orange-50 text-coral-600"
-                    : "border-slate-200 text-slate-600 hover:bg-slate-50"
+                    : "border-[#e6dac9] text-[#786557] hover:bg-[#fbf5ee]"
                 }`}
                 title="Shortlist"
               >
@@ -218,8 +218,8 @@ export function QuickViewModal({
                 onClick={() => toggleCompare(pg.id)}
                 className={`rounded-xl border p-2.5 transition ${
                   isCompared
-                    ? "border-brand-500 bg-brand-50 text-brand-700"
-                    : "border-slate-200 text-slate-600 hover:bg-slate-50"
+                    ? "border-brand-500 bg-[#fbf5ee] text-brand-700"
+                    : "border-[#e6dac9] text-[#786557] hover:bg-[#fbf5ee]"
                 }`}
                 title="Compare"
               >
@@ -228,9 +228,9 @@ export function QuickViewModal({
               <Link
                 href={`/pg/${pg.slug}`}
                 onClick={onClose}
-                className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#0f172a] via-[#1e1b4b] to-brand-600 py-2.5 text-xs font-extrabold text-white shadow-md hover:brightness-110"
+                className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#1e1510] via-[#3a281d] to-brand-600 py-2.5 text-xs font-extrabold text-white shadow-md hover:brightness-110"
               >
-                Open Full Residence Page <ArrowRight className="h-3.5 w-3.5 text-amber-300" />
+                Open Full Residence Page <ArrowRight className="h-3.5 w-3.5 text-[#f3c89b]" />
               </Link>
             </div>
           </div>

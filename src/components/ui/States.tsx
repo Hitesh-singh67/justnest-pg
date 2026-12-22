@@ -50,17 +50,17 @@ export function EmptyState({
   onAction?: () => void;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center">
-      <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-brand-50 text-brand-500">
+    <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-[#d6c3ac] bg-[#fffdf9] px-6 py-12 text-center">
+      <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[#fbf5ee] text-[#b4692e]">
         <Building2 className="h-6 w-6" />
       </div>
-      <h3 className="text-base font-semibold text-slate-900">{title}</h3>
-      <p className="mt-1 max-w-md text-sm text-slate-500">{description}</p>
+      <h3 className="font-editorial text-lg font-bold text-[#201814]">{title}</h3>
+      <p className="mt-1 max-w-md text-sm text-[#786557]">{description}</p>
       {actionLabel && onAction && (
         <button
           type="button"
           onClick={onAction}
-          className="mt-4 inline-flex items-center gap-2 rounded-xl bg-brand-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-600"
+          className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[#261b15] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#b4692e]"
         >
           {actionLabel}
         </button>

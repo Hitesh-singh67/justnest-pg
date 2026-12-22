@@ -106,13 +106,13 @@ export function SearchBar({
               }}
               className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-bold transition-all ${
                 active
-                  ? "bg-white text-slate-900 shadow-md"
+                  ? "bg-[#fffdf9] text-[#261b15] shadow-md"
                   : compact
-                  ? "bg-indigo-950/60 text-indigo-100 hover:bg-white/20 hover:text-white"
-                  : "text-indigo-50 hover:bg-white/15 hover:text-white"
+                  ? "bg-[#2e2017]/80 text-[#ead8c3] hover:bg-white/20 hover:text-white"
+                  : "text-[#f3e3ce] hover:bg-white/15 hover:text-white"
               }`}
             >
-              <t.icon className={`h-3.5 w-3.5 ${active ? "text-brand-600" : "text-amber-300"}`} />
+              <t.icon className={`h-3.5 w-3.5 ${active ? "text-[#b4692e]" : "text-[#f3c89b]"}`} />
               {t.label}
             </button>
           );
@@ -121,7 +121,7 @@ export function SearchBar({
 
       <form
         onSubmit={handleSubmit}
-        className={`relative w-full rounded-2xl border border-stone-200/90 bg-white shadow-2xl ${
+        className={`relative w-full rounded-2xl border border-[#e6dac9] bg-[#fffdf9] shadow-2xl ${
           compact ? "p-2" : "p-2.5 sm:p-3"
         }`}
       >
@@ -203,9 +203,9 @@ export function SearchBar({
 
             <button
               type="submit"
-              className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#0f172a] via-[#1e1b4b] to-brand-600 px-5 py-2.5 text-sm font-bold text-white shadow-md transition hover:shadow-lg hover:brightness-110"
+              className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#261b15] via-[#3a281d] to-[#b4692e] px-5 py-2.5 text-sm font-bold text-white shadow-md transition hover:shadow-lg hover:brightness-110"
             >
-              <Sparkles className="h-4 w-4 text-amber-300" />
+              <Sparkles className="h-4 w-4 text-[#f3c89b]" />
               Search
             </button>
           </div>

@@ -122,10 +122,10 @@ export default function AdminPanelPage() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
       <div className="mb-6">
-        <p className="text-xs font-bold uppercase tracking-wider text-emerald-600">
+        <p className="text-xs font-bold uppercase tracking-wider text-emerald-700">
           Trust &amp; Verification Governance
         </p>
-        <h1 className="text-2xl font-extrabold text-slate-900">Admin Verification &amp; Reports</h1>
+        <h1 className="font-editorial text-2xl font-bold text-[#201814]">Admin Verification &amp; Reports</h1>
       </div>
 
       {/* KPIs */}
@@ -144,19 +144,19 @@ export default function AdminPanelPage() {
           <p className="text-xs font-semibold text-rose-800">Open Reports</p>
           <p className="mt-1 text-2xl font-extrabold text-rose-900">{openReports.length}</p>
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-4">
-          <p className="text-xs font-semibold text-slate-500">Total Submitted PGs</p>
-          <p className="mt-1 text-2xl font-extrabold text-slate-900">{listings.length}</p>
+        <div className="rounded-2xl border border-[#e6dac9] bg-[#fffdf9] p-4">
+          <p className="text-xs font-semibold text-[#786557]">Total Submitted Homes</p>
+          <p className="mt-1 text-2xl font-extrabold text-[#201814]">{listings.length}</p>
         </div>
       </div>
 
       {/* Tabs */}
-      <div className="mb-6 flex flex-wrap gap-2 border-b border-slate-200 pb-3">
+      <div className="mb-6 flex flex-wrap gap-2 border-b border-[#e6dac9] pb-3">
         <button
           type="button"
           onClick={() => setTab("QUEUE")}
           className={`rounded-xl px-4 py-2 text-xs font-bold ${
-            tab === "QUEUE" ? "bg-brand-500 text-white" : "bg-white text-slate-700 ring-1 ring-slate-200"
+            tab === "QUEUE" ? "bg-[#261b15] text-white" : "bg-[#fffdf9] text-[#201814] ring-1 ring-[#e6dac9]"
           }`}
         >
           Verification Queue ({pendingListings.length})
@@ -165,7 +165,7 @@ export default function AdminPanelPage() {
           type="button"
           onClick={() => setTab("ALL")}
           className={`rounded-xl px-4 py-2 text-xs font-bold ${
-            tab === "ALL" ? "bg-brand-500 text-white" : "bg-white text-slate-700 ring-1 ring-slate-200"
+            tab === "ALL" ? "bg-[#261b15] text-white" : "bg-[#fffdf9] text-[#201814] ring-1 ring-[#e6dac9]"
           }`}
         >
           All Listings ({listings.length})
@@ -174,7 +174,7 @@ export default function AdminPanelPage() {
           type="button"
           onClick={() => setTab("REPORTS")}
           className={`rounded-xl px-4 py-2 text-xs font-bold ${
-            tab === "REPORTS" ? "bg-brand-500 text-white" : "bg-white text-slate-700 ring-1 ring-slate-200"
+            tab === "REPORTS" ? "bg-[#261b15] text-white" : "bg-[#fffdf9] text-[#201814] ring-1 ring-[#e6dac9]"
           }`}
         >
           Reports ({reports.length})

@@ -806,7 +806,7 @@ export function OwnerPgForm({
       <button
         type="submit"
         disabled={submitting}
-        className="w-full rounded-xl bg-indigo-950 py-3 text-sm font-bold text-white shadow-md transition hover:bg-brand-600 disabled:opacity-50"
+        className="w-full rounded-xl bg-[#261b15] py-3 text-sm font-bold text-white shadow-md transition hover:bg-brand-600 disabled:opacity-50"
       >
         {submitting
           ? "Validating & Saving..."

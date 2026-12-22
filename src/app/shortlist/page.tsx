@@ -53,28 +53,28 @@ export default function ShortlistPage() {
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-coral-500">
+          <p className="text-xs font-bold uppercase tracking-wider text-brand-600">
             Tenant Workspace
           </p>
-          <h1 className="flex items-center gap-2 text-2xl font-extrabold text-slate-900">
+          <h1 className="font-editorial flex items-center gap-2 text-2xl font-bold text-[#201814]">
             <Heart className="h-6 w-6 fill-coral-500 text-coral-500" /> Shortlist &amp; My Visits
           </h1>
         </div>
         <Link
           href="/search"
-          className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50"
+          className="rounded-xl border border-[#e6dac9] bg-[#fffdf9] px-4 py-2 text-xs font-bold text-[#201814] hover:bg-[#fbf5ee]"
         >
           Explore More Homes
         </Link>
       </div>
 
       {!user ? (
-        <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center shadow-sm">
+        <div className="rounded-2xl border border-[#e6dac9] bg-[#fffdf9] p-10 text-center shadow-sm">
           <Phone className="mx-auto h-10 w-10 text-brand-500" />
-          <h2 className="mt-3 text-lg font-extrabold text-slate-900">
+          <h2 className="font-editorial mt-3 text-xl font-bold text-[#201814]">
             Login to view your Shortlist &amp; Scheduled Visits
           </h2>
-          <p className="mx-auto mt-1 max-w-md text-sm text-slate-500">
+          <p className="mx-auto mt-1 max-w-md text-sm text-[#786557]">
             Sync your favourite PGs, Apartments &amp; Independent Houses across India, unlock owner
             phone numbers, and track your visit requests.
           </p>
@@ -83,14 +83,14 @@ export default function ShortlistPage() {
             onClick={() =>
               openLoginModal("TENANT", "Sign in to access your shortlist and scheduled PG visits.")
             }
-            className="mt-5 rounded-xl bg-brand-600 px-6 py-2.5 text-sm font-bold text-white hover:bg-brand-700"
+            className="mt-5 rounded-xl bg-[#261b15] px-6 py-2.5 text-sm font-bold text-white hover:bg-brand-600"
           >
             Login / Sign Up
           </button>
         </div>
       ) : (
         <>
-          <div className="mb-6 flex gap-2 border-b border-slate-200 pb-3">
+          <div className="mb-6 flex gap-2 border-b border-[#e6dac9] pb-3">
             <button
               type="button"
               onClick={() => setTab("SHORTLIST")}

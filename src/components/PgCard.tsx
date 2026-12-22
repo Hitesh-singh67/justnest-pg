@@ -31,27 +31,27 @@ const PROPERTY_BADGE: Record<
 > = {
   PG: {
     label: "PG & Co-Living",
-    cls: "bg-slate-900/85 text-white ring-1 ring-white/20 backdrop-blur-md",
+    cls: "bg-[#261b15]/90 text-white ring-1 ring-[#f3c89b]/30 backdrop-blur-md",
     icon: Users,
   },
   APARTMENT: {
     label: "Apartment",
-    cls: "bg-indigo-700/90 text-white ring-1 ring-indigo-300/30 backdrop-blur-md",
+    cls: "bg-[#5e3d28]/90 text-white ring-1 ring-[#f3c89b]/35 backdrop-blur-md",
     icon: Building2,
   },
   INDEPENDENT_HOUSE: {
     label: "Independent House",
-    cls: "bg-amber-950/90 text-amber-300 ring-1 ring-amber-300/40 backdrop-blur-md",
+    cls: "bg-[#9a5420]/95 text-[#fffdf9] ring-1 ring-[#f3c89b]/45 backdrop-blur-md",
     icon: Home,
   },
 };
 
 const GENDER_BADGE: Record<string, { label: string; cls: string }> = {
-  BOYS: { label: "Boys", cls: "bg-sky-50 text-sky-800 ring-sky-200" },
-  GIRLS: { label: "Girls", cls: "bg-rose-50 text-rose-700 ring-rose-200" },
-  CO_LIVING: { label: "Co-Living", cls: "bg-indigo-50 text-indigo-800 ring-indigo-200" },
-  FAMILY: { label: "Family / Pro", cls: "bg-amber-50 text-amber-800 ring-amber-200" },
-  ALL: { label: "Anyone", cls: "bg-slate-100 text-slate-800 ring-slate-200" },
+  BOYS: { label: "Boys", cls: "bg-sky-50 text-sky-900 ring-sky-200" },
+  GIRLS: { label: "Girls", cls: "bg-rose-50 text-rose-800 ring-rose-200" },
+  CO_LIVING: { label: "Co-Living", cls: "bg-[#fbf5ee] text-[#7c4116] ring-[#e6dac9]" },
+  FAMILY: { label: "Family / Pro", cls: "bg-amber-50 text-amber-900 ring-amber-200" },
+  ALL: { label: "Anyone", cls: "bg-[#f6efe4] text-[#3d2f27] ring-[#e6dac9]" },
 };
 
 export const SHARING_LABEL: Record<string, string> = {
@@ -104,10 +104,10 @@ export function PgCard({
     <article
       onMouseEnter={() => onHover?.(pg.id)}
       onMouseLeave={() => onHover?.(null)}
-      className={`group flex flex-col overflow-hidden rounded-3xl border bg-white transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl ${
+      className={`group flex flex-col overflow-hidden rounded-3xl border bg-[#fffdf9] transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl ${
         selectedOnMap
-          ? "border-brand-500 ring-2 ring-brand-300 shadow-xl"
-          : "border-stone-200/90 shadow-sm"
+          ? "border-[#b4692e] ring-2 ring-[#e6c69f] shadow-xl"
+          : "border-[#e6dac9] shadow-sm"
       }`}
     >
       {/* Interactive Photo Carousel Header */}
@@ -148,7 +148,7 @@ export function PgCard({
           <span
             className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-bold tracking-wide ${pBadge.cls}`}
           >
-            <PropIcon className="h-3 w-3 text-amber-300" /> {pBadge.label}
+            <PropIcon className="h-3 w-3 text-[#f3c89b]" /> {pBadge.label}
           </span>
           <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ring-1 ${g.cls}`}>
             {g.label}
@@ -199,7 +199,7 @@ export function PgCard({
                   setPhotoIdx(idx);
                 }}
                 className={`h-1.5 rounded-full transition-all ${
-                  idx === photoIdx ? "w-4 bg-amber-300" : "w-1.5 bg-white/60 hover:bg-white"
+                  idx === photoIdx ? "w-4 bg-[#f3c89b]" : "w-1.5 bg-white/60 hover:bg-white"
                 }`}
               />
             ))}
@@ -231,8 +231,8 @@ export function PgCard({
       {/* Card Body */}
       <div className="flex flex-1 flex-col p-4 sm:p-5">
         <div className="flex items-start justify-between gap-2">
-          <Link href={`/pg/${pg.slug}`} className="hover:text-brand-600">
-            <h3 className="line-clamp-1 text-base font-extrabold tracking-tight text-slate-900">
+          <Link href={`/pg/${pg.slug}`} className="hover:text-[#9a5420]">
+            <h3 className="font-editorial line-clamp-1 text-base font-bold tracking-tight text-[#201814]">
               {pg.title}
             </h3>
           </Link>
@@ -250,7 +250,7 @@ export function PgCard({
           {pg.sharingOptions.map((opt) => (
             <span
               key={opt.id}
-              className="rounded-xl border border-stone-200/80 bg-stone-50 px-2.5 py-1 text-[11px] font-bold text-slate-700"
+              className="rounded-xl border border-[#e6dac9] bg-[#fbf5ee] px-2.5 py-1 text-[11px] font-bold text-[#3d2f27]"
             >
               {SHARING_LABEL[opt.sharingType] || opt.sharingType} • ₹
               {opt.monthlyRent.toLocaleString("en-IN")}
@@ -271,27 +271,27 @@ export function PgCard({
             </span>
           )}
           {pg.wifi && (
-            <span className="inline-flex items-center gap-1 rounded-lg bg-indigo-50 px-2 py-0.5 text-indigo-800">
+            <span className="inline-flex items-center gap-1 rounded-lg bg-[#fbf5ee] px-2 py-0.5 text-[#9a5420]">
               <Wifi className="h-3 w-3" /> WiFi
             </span>
           )}
-          <span className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-2 py-0.5 text-slate-700">
+          <span className="inline-flex items-center gap-1 rounded-lg bg-[#f6efe4] px-2 py-0.5 text-[#5c4b40]">
             <Clock className="h-3 w-3" /> {pg.curfewTime}
           </span>
         </div>
 
         {/* Pricing + CTA Footer */}
-        <div className="mt-auto flex items-center justify-between border-t border-slate-100 pt-3.5 mt-4">
+        <div className="mt-auto flex items-center justify-between border-t border-[#efe6d8] pt-3.5 mt-4">
           <div>
             <div className="flex items-center gap-1.5">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-[#8b7768]">
                 Starts at
               </span>
               <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-[9px] font-extrabold text-emerald-700">
                 ₹0 Brokerage
               </span>
             </div>
-            <p className="text-lg font-black text-slate-900">
+            <p className="text-lg font-black text-[#201814]">
               ₹{pg.startingRent.toLocaleString("en-IN")}
               <span className="text-xs font-medium text-slate-500">/mo</span>
             </p>
@@ -324,7 +324,7 @@ export function PgCard({
             </button>
             <Link
               href={`/pg/${pg.slug}`}
-              className="rounded-xl bg-gradient-to-r from-[#0f172a] via-[#1e1b4b] to-brand-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:brightness-110"
+              className="rounded-xl bg-gradient-to-r from-[#261b15] to-[#b4692e] px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:brightness-110"
             >
               View Home
             </Link>

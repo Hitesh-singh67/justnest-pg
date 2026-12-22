@@ -25,16 +25,16 @@ export function FilterSidebar({ filters, onChange, onReset }: Props) {
   );
 
   return (
-    <aside className="space-y-5 rounded-3xl border border-stone-200/90 bg-white p-5 shadow-sm">
-      <div className="flex items-center justify-between border-b border-indigo-100 pb-3">
+    <aside className="space-y-5 rounded-3xl border border-[#e6dac9] bg-[#fffdf9] p-5 shadow-sm">
+      <div className="flex items-center justify-between border-b border-[#efe6d8] pb-3">
         <div className="flex items-center gap-2">
-          <SlidersHorizontal className="h-4 w-4 text-brand-500" />
-          <h2 className="text-sm font-extrabold text-slate-900">Smart Filters</h2>
+          <SlidersHorizontal className="h-4 w-4 text-[#b4692e]" />
+          <h2 className="font-editorial text-base font-bold text-[#201814]">Smart Filters</h2>
         </div>
         <button
           type="button"
           onClick={onReset}
-          className="inline-flex items-center gap-1 text-xs font-bold text-brand-600 hover:text-brand-700"
+          className="inline-flex items-center gap-1 text-xs font-bold text-[#b4692e] hover:text-[#9a5420]"
         >
           <RotateCcw className="h-3 w-3" /> Reset All
         </button>
@@ -62,8 +62,8 @@ export function FilterSidebar({ filters, onChange, onReset }: Props) {
                 onClick={() => update("propertyType", item.val)}
                 className={`rounded-xl border px-2.5 py-2 text-xs font-bold transition ${
                   active
-                    ? "border-indigo-950 bg-indigo-950 text-white"
-                    : "border-slate-200 text-slate-600 hover:bg-indigo-50/40"
+                    ? "border-[#261b15] bg-[#261b15] text-white"
+                    : "border-[#e6dac9] text-[#5c4b40] hover:bg-[#fbf5ee]"
                 }`}
               >
                 {item.label}
@@ -169,8 +169,8 @@ export function FilterSidebar({ filters, onChange, onReset }: Props) {
                 onClick={() => update("maxRent", b.max)}
                 className={`rounded-lg border py-1 text-[10px] font-bold transition ${
                   active
-                    ? "border-indigo-950 bg-indigo-950 text-white"
-                    : "border-slate-200 text-slate-600 hover:bg-indigo-50/40"
+                    ? "border-[#261b15] bg-[#261b15] text-white"
+                    : "border-[#e6dac9] text-[#5c4b40] hover:bg-[#fbf5ee]"
                 }`}
               >
                 {b.label}

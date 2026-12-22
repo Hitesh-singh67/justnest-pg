@@ -133,8 +133,8 @@ export default async function HomePage() {
 
   return (
     <div>
-      {/* Full-Bleed Midnight Sapphire Architectural Hero */}
-      <section className="relative overflow-hidden bg-[#0f172a] pb-24 pt-12 text-white sm:pb-28 sm:pt-16">
+      {/* Warm Espresso & Copper Luxury Hospitality Hero */}
+      <section className="relative overflow-hidden bg-[#1a120d] pb-24 pt-12 text-white sm:pb-28 sm:pt-16">
         <div
           className="pointer-events-none absolute inset-0 bg-cover bg-center opacity-30"
           style={{
@@ -142,33 +142,31 @@ export default async function HomePage() {
               "url('https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1800&q=80')",
           }}
         />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#0f172a]/95 via-[#1e1b4b]/90 to-[#312e81]/80" />
-        <div className="bg-arch-grid pointer-events-none absolute inset-0 opacity-60" />
-        <div className="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-amber-400/20 blur-3xl" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#1a120d]/95 via-[#2e2017]/90 to-[#593a26]/80" />
+        <div className="bg-arch-grid pointer-events-none absolute inset-0 opacity-65" />
+        <div className="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-[#d99b5f]/20 blur-3xl" />
 
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6">
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
             {/* Left Editorial Headline + Search Command Center */}
             <div className="animate-fade-up lg:col-span-8">
-              <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-xs font-semibold text-indigo-50 ring-1 ring-amber-300/40 backdrop-blur-md">
-                <Award className="h-4 w-4 text-amber-300" />
-                Curated Pan-India Living • PGs, Apartments &amp; Independent Houses • Zero Brokerage
+              <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-xs font-semibold text-[#f3e3ce] ring-1 ring-[#f3c89b]/40 backdrop-blur-md">
+                <Award className="h-4 w-4 text-[#f3c89b]" />
+                Signature Hospitality Living • PGs, Apartments &amp; Independent Houses • Zero Brokerage
               </div>
 
-              <h1 className="text-3xl font-black leading-[1.08] tracking-tight sm:text-5xl lg:text-[3.5rem]">
-                Find A Residence Worth{" "}
-                <span className="font-editorial italic font-normal text-amber-300">
-                  Coming Home To.
-                </span>
+              <h1 className="font-editorial text-3xl font-bold leading-[1.1] tracking-tight sm:text-5xl lg:text-[3.55rem]">
+                Handcrafted Stays Across{" "}
+                <span className="italic font-normal text-[#f3c89b]">India.</span>
               </h1>
-              <p className="mt-4 max-w-2xl text-sm leading-relaxed text-indigo-100/85 sm:text-base">
+              <p className="mt-4 max-w-2xl text-sm leading-relaxed text-[#ead8c3]/90 sm:text-base">
                 Explore field-verified student PGs, boutique co-living suites, furnished apartments,
                 and private independent villas across 18+ Indian cities — directly from verified
                 owners.
               </p>
 
               {/* Multi-Category Search Bar */}
-              <div className="mt-7 text-slate-900">
+              <div className="mt-7 text-[#201814]">
                 <SearchBar />
               </div>
 
@@ -178,7 +176,7 @@ export default async function HomePage() {
                   <Link
                     key={item.label}
                     href={item.href}
-                    className="rounded-full bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-indigo-50 ring-1 ring-white/20 backdrop-blur-md transition hover:bg-amber-300 hover:text-slate-950 hover:ring-amber-300"
+                    className="rounded-full bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-[#f3e3ce] ring-1 ring-white/20 backdrop-blur-md transition hover:bg-[#f3c89b] hover:text-[#1e1510] hover:ring-[#f3c89b]"
                   >
                     {item.label}
                   </Link>
@@ -188,7 +186,7 @@ export default async function HomePage() {
 
             {/* Right Floating Spotlight Residence + Stats Card */}
             <div className="animate-fade-up lg:col-span-4">
-              <div className="overflow-hidden rounded-3xl border border-white/20 bg-white/10 shadow-2xl backdrop-blur-xl">
+              <div className="overflow-hidden rounded-3xl border border-[#f3c89b]/25 bg-white/10 shadow-2xl backdrop-blur-xl">
                 {spotlight && (
                   <Link href={`/pg/${spotlight.slug}`} className="group relative block h-44 overflow-hidden">
                     <img
@@ -196,25 +194,25 @@ export default async function HomePage() {
                       alt={spotlight.title}
                       className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/30 to-transparent" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#1a120d]/95 via-[#1a120d]/30 to-transparent" />
                     <div className="absolute left-3 top-3 flex items-center gap-1.5">
-                      <span className="rounded-full bg-amber-300 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-950">
+                      <span className="rounded-full bg-[#f3c89b] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#1e1510]">
                         Featured Spotlight
                       </span>
                       <span className="inline-flex items-center gap-1 rounded-full bg-black/60 px-2 py-0.5 text-[10px] font-bold text-white backdrop-blur">
-                        <Star className="h-3 w-3 fill-amber-300 text-amber-300" />
+                        <Star className="h-3 w-3 fill-[#f3c89b] text-[#f3c89b]" />
                         {spotlight.avgRating > 0 ? spotlight.avgRating.toFixed(1) : "4.9"}
                       </span>
                     </div>
                     <div className="absolute bottom-3 left-3 right-3">
-                      <p className="line-clamp-1 text-sm font-extrabold text-white">
+                      <p className="font-editorial line-clamp-1 text-sm font-bold text-white">
                         {spotlight.title}
                       </p>
-                      <p className="mt-0.5 flex items-center justify-between text-xs text-indigo-100">
+                      <p className="mt-0.5 flex items-center justify-between text-xs text-[#ead8c3]">
                         <span>
                           {spotlight.locality}, {spotlight.city}
                         </span>
-                        <span className="font-black text-amber-300">
+                        <span className="font-black text-[#f3c89b]">
                           ₹{spotlight.startingRent.toLocaleString("en-IN")}/mo
                         </span>
                       </p>
@@ -225,27 +223,27 @@ export default async function HomePage() {
                 <div className="p-4">
                   <div className="grid grid-cols-3 gap-2 text-center">
                     <div className="rounded-2xl bg-black/25 p-2.5">
-                      <p className="text-[10px] text-indigo-200">PGs</p>
+                      <p className="text-[10px] text-[#d6c3ac]">PGs</p>
                       <p className="text-lg font-black text-white">{pgCount}</p>
                     </div>
                     <div className="rounded-2xl bg-black/25 p-2.5">
-                      <p className="text-[10px] text-indigo-200">Flats</p>
-                      <p className="text-lg font-black text-amber-300">{aptCount}</p>
+                      <p className="text-[10px] text-[#d6c3ac]">Flats</p>
+                      <p className="text-lg font-black text-[#f3c89b]">{aptCount}</p>
                     </div>
                     <div className="rounded-2xl bg-black/25 p-2.5">
-                      <p className="text-[10px] text-indigo-200">Villas</p>
+                      <p className="text-[10px] text-[#d6c3ac]">Villas</p>
                       <p className="text-lg font-black text-emerald-300">{houseCount}</p>
                     </div>
                   </div>
 
                   <div className="mt-3 flex items-center justify-between rounded-xl bg-black/25 px-3 py-2 text-xs">
-                    <span className="text-indigo-100">Ready beds &amp; homes</span>
-                    <span className="font-black text-amber-300">{totalAvailableUnits} live</span>
+                    <span className="text-[#ead8c3]">Ready beds &amp; homes</span>
+                    <span className="font-black text-[#f3c89b]">{totalAvailableUnits} live</span>
                   </div>
 
                   <Link
                     href="/owner"
-                    className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-300 to-amber-400 py-2.5 text-xs font-extrabold text-slate-950 shadow-lg transition hover:brightness-105"
+                    className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#d99b5f] to-[#b4692e] py-2.5 text-xs font-extrabold text-white shadow-lg transition hover:brightness-110"
                   >
                     List Your Property Free <ArrowRight className="h-3.5 w-3.5" />
                   </Link>
@@ -263,31 +261,31 @@ export default async function HomePage() {
             <Link
               key={cat.type}
               href={cat.href}
-              className="group overflow-hidden rounded-3xl border border-indigo-100 bg-white shadow-xl shadow-indigo-950/10 transition-all duration-300 hover:-translate-y-1.5 hover:border-brand-500 hover:shadow-2xl"
+              className="group overflow-hidden rounded-3xl border border-[#e6dac9] bg-[#fffdf9] shadow-xl shadow-[#261b15]/10 transition-all duration-300 hover:-translate-y-1.5 hover:border-[#b4692e] hover:shadow-2xl"
             >
-              <div className="relative h-40 overflow-hidden bg-slate-100">
+              <div className="relative h-40 overflow-hidden bg-[#efe6d8]">
                 <img
                   src={cat.img}
                   alt={cat.title}
                   className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent" />
-                <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-[11px] font-bold text-slate-900 shadow-sm">
-                  <cat.icon className="h-3.5 w-3.5 text-brand-600" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#1e1510]/85 via-[#1e1510]/20 to-transparent" />
+                <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-[#fffdf9]/95 px-3 py-1 text-[11px] font-bold text-[#261b15] shadow-sm">
+                  <cat.icon className="h-3.5 w-3.5 text-[#b4692e]" />
                   {cat.badge}
                 </span>
-                <span className="absolute bottom-3 left-4 text-xs font-extrabold text-amber-300">
+                <span className="absolute bottom-3 left-4 text-xs font-extrabold text-[#f3c89b]">
                   {cat.count} verified • From ₹{cat.minRent.toLocaleString("en-IN")}/mo
                 </span>
               </div>
               <div className="p-5">
                 <div className="flex items-center justify-between gap-2">
-                  <h2 className="text-lg font-extrabold text-slate-900 group-hover:text-brand-600">
+                  <h2 className="font-editorial text-lg font-bold text-[#201814] group-hover:text-[#9a5420]">
                     {cat.title}
                   </h2>
-                  <ArrowRight className="h-4 w-4 text-brand-600 transition-transform group-hover:translate-x-1" />
+                  <ArrowRight className="h-4 w-4 text-[#b4692e] transition-transform group-hover:translate-x-1" />
                 </div>
-                <p className="mt-1.5 text-xs leading-relaxed text-slate-600">{cat.subtitle}</p>
+                <p className="mt-1.5 text-xs leading-relaxed text-[#786557]">{cat.subtitle}</p>
               </div>
             </Link>
           ))}
@@ -304,16 +302,16 @@ export default async function HomePage() {
       <section className="mx-auto mt-18 max-w-7xl px-4 sm:px-6">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="text-xs font-bold uppercase tracking-widest text-brand-600">
+            <p className="text-xs font-bold uppercase tracking-widest text-[#b4692e]">
               Pan-India Network
             </p>
-            <h2 className="mt-1 text-2xl font-black tracking-tight text-slate-900 sm:text-3xl">
+            <h2 className="font-editorial mt-1 text-2xl font-bold tracking-tight text-[#201814] sm:text-3xl">
               Explore Top Cities Across India
             </h2>
           </div>
           <Link
             href="/search"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-100 bg-white px-4 py-2 text-xs font-bold text-slate-800 shadow-xs transition hover:border-brand-500 hover:text-brand-600"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#e6dac9] bg-[#fffdf9] px-4 py-2 text-xs font-bold text-[#201814] shadow-xs transition hover:border-[#b4692e] hover:text-[#9a5420]"
           >
             View All Destinations <ArrowRight className="h-3.5 w-3.5" />
           </Link>
@@ -330,33 +328,33 @@ export default async function HomePage() {
               <Link
                 key={item.city}
                 href={`/search?city=${encodeURIComponent(item.city)}`}
-                className="group relative h-52 overflow-hidden rounded-3xl border border-indigo-100 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl"
+                className="group relative h-52 overflow-hidden rounded-3xl border border-[#e6dac9] shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl"
               >
                 <img
                   src={item.image}
                   alt={item.city}
                   className="h-full w-full object-cover transition duration-500 group-hover:scale-110"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/95 via-indigo-950/45 to-black/15" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#1a120d]/95 via-[#2e2017]/45 to-black/15" />
 
                 <div className="absolute left-4 right-4 top-4 flex items-center justify-between">
                   <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur-md">
-                    <MapPin className="h-3 w-3 text-amber-300" />
+                    <MapPin className="h-3 w-3 text-[#f3c89b]" />
                     {meta?.badge || "Verified Hub"}
                   </span>
-                  <span className="rounded-full bg-amber-300 px-2.5 py-0.5 text-[11px] font-extrabold text-slate-950">
+                  <span className="rounded-full bg-[#f3c89b] px-2.5 py-0.5 text-[11px] font-extrabold text-[#1e1510]">
                     {cityListings.length} Stays
                   </span>
                 </div>
 
                 <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between text-white">
                   <div>
-                    <h3 className="text-xl font-black tracking-tight">{item.city}</h3>
-                    <p className="mt-0.5 text-xs text-indigo-100/85">{item.tagline}</p>
+                    <h3 className="font-editorial text-xl font-bold tracking-tight">{item.city}</h3>
+                    <p className="mt-0.5 text-xs text-[#ead8c3]">{item.tagline}</p>
                   </div>
                   <div className="text-right">
-                    <p className="text-[10px] uppercase tracking-wider text-indigo-200">From</p>
-                    <p className="text-sm font-black text-amber-300">
+                    <p className="text-[10px] uppercase tracking-wider text-[#d6c3ac]">From</p>
+                    <p className="text-sm font-black text-[#f3c89b]">
                       ₹{minRent ? minRent.toLocaleString("en-IN") : "7,500"}/mo
                     </p>
                   </div>
@@ -369,14 +367,14 @@ export default async function HomePage() {
 
       {/* Luxury Standards Strip + Owner Banner */}
       <section className="mx-auto mt-18 max-w-7xl px-4 sm:px-6">
-        <div className="grid grid-cols-1 gap-4 rounded-3xl border border-indigo-100 bg-white p-6 shadow-sm md:grid-cols-3 sm:p-8">
+        <div className="grid grid-cols-1 gap-4 rounded-3xl border border-[#e6dac9] bg-[#fffdf9] p-6 shadow-sm md:grid-cols-3 sm:p-8">
           <div className="flex items-start gap-3.5">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-brand-50 text-brand-700">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#fbf5ee] text-[#9a5420]">
               <ShieldCheck className="h-5 w-5" />
             </div>
             <div>
-              <h3 className="text-sm font-extrabold text-slate-900">Verified Owners &amp; Title Checks</h3>
-              <p className="mt-1 text-xs leading-relaxed text-slate-500">
+              <h3 className="text-sm font-extrabold text-[#201814]">Verified Owners &amp; Title Checks</h3>
+              <p className="mt-1 text-xs leading-relaxed text-[#786557]">
                 Every PG, apartment &amp; villa passes Admin verification before appearing live.
               </p>
             </div>
@@ -387,8 +385,8 @@ export default async function HomePage() {
               <GitCompareArrows className="h-5 w-5" />
             </div>
             <div>
-              <h3 className="text-sm font-extrabold text-slate-900">Side-by-Side Comparison</h3>
-              <p className="mt-1 text-xs leading-relaxed text-slate-500">
+              <h3 className="text-sm font-extrabold text-[#201814]">Side-by-Side Comparison</h3>
+              <p className="mt-1 text-xs leading-relaxed text-[#786557]">
                 Compare up to 3 stays across monthly rent, deposit, distance &amp; amenities.
               </p>
             </div>
@@ -399,30 +397,30 @@ export default async function HomePage() {
               <CheckCircle2 className="h-5 w-5" />
             </div>
             <div>
-              <h3 className="text-sm font-extrabold text-slate-900">₹0 Brokerage Guarantee</h3>
-              <p className="mt-1 text-xs leading-relaxed text-slate-500">
+              <h3 className="text-sm font-extrabold text-[#201814]">₹0 Brokerage Guarantee</h3>
+              <p className="mt-1 text-xs leading-relaxed text-[#786557]">
                 Unlock owner phone numbers directly and schedule visits with zero middleman fees.
               </p>
             </div>
           </div>
         </div>
 
-        <div className="mt-8 flex flex-col items-start justify-between gap-6 rounded-3xl bg-gradient-to-r from-[#0f172a] via-[#1e1b4b] to-brand-700 p-8 text-white shadow-2xl md:flex-row md:items-center sm:p-10">
+        <div className="mt-8 flex flex-col items-start justify-between gap-6 rounded-3xl bg-gradient-to-r from-[#1e1510] via-[#3a281d] to-[#5e3d28] p-8 text-white shadow-2xl md:flex-row md:items-center sm:p-10">
           <div className="max-w-xl">
-            <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-amber-300">
+            <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-[#f3c89b]">
               <Sparkles className="h-3.5 w-3.5" /> For Property Owners &amp; Operators
             </p>
-            <h2 className="mt-2 text-2xl font-black tracking-tight sm:text-3xl">
+            <h2 className="font-editorial mt-2 text-2xl font-bold tracking-tight sm:text-3xl">
               Own a PG, Furnished Flat or Independent House?
             </h2>
-            <p className="mt-2 text-sm text-indigo-100/85">
+            <p className="mt-2 text-sm text-[#ead8c3]">
               Publish rooms, BHK units, and live availability in minutes. Connect directly with
               verified students, professionals, and families across India.
             </p>
           </div>
           <Link
             href="/owner"
-            className="inline-flex shrink-0 items-center gap-2 rounded-2xl bg-amber-300 px-6 py-3.5 text-sm font-extrabold text-slate-950 shadow-lg transition hover:bg-amber-200"
+            className="inline-flex shrink-0 items-center gap-2 rounded-2xl bg-[#f3c89b] px-6 py-3.5 text-sm font-extrabold text-[#1e1510] shadow-lg transition hover:bg-[#f7d8b5]"
           >
             List Property Free <ArrowRight className="h-4 w-4" />
           </Link>
