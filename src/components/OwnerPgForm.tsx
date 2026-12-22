@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { AlertCircle, ImagePlus, Plus, ShieldCheck, Trash2, Upload } from "lucide-react";
 import { INDIAN_CITY_METADATA, POPULAR_INDIAN_CITIES } from "@/lib/geo";
 import { validatePgOnlyContent } from "@/lib/pg-validator";
@@ -95,8 +95,14 @@ export function OwnerPgForm({
     ]
   );
   const [pgOnlyConfirmed, setPgOnlyConfirmed] = useState(true);
+  const formRef = useRef<HTMLFormElement | null>(null);
   const [errors, setErrors] = useState<string[]>([]);
   const [submitting, setSubmitting] = useState(false);
+
+  function showErrors(list: string[]) {
+    setErrors(list);
+    formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
 
   function handlePropertyTypeChange(nextType: PropertyType) {
     setPropertyType(nextType);
@@ -181,9 +187,20 @@ export function OwnerPgForm({
     e.preventDefault();
     setErrors([]);
 
+    const preErrors: string[] = [];
     if (!activeCity || activeCity.length < 2) {
-      setErrors(["Please enter or select a valid Indian city."]);
-      return;
+      preErrors.push("Please enter or select a valid Indian city.");
+    }
+    if (title.trim().length < 6) {
+      preErrors.push("Property Title must be at least 6 characters.");
+    }
+    if (description.trim().length < 20) {
+      preErrors.push("Description must be at least 20 characters.");
+    }
+    if (!isEditing) {
+      if (locality.trim().length < 2) preErrors.push("Locality must be at least 2 characters.");
+      if (address.trim().length < 8) preErrors.push("Full Address must be at least 8 characters.");
+      if (!/^\d{6}$/.test(pincode.trim())) preErrors.push("Pincode must be a valid 6-digit Indian pincode.");
     }
 
     const check = validatePgOnlyContent({
@@ -194,7 +211,11 @@ export function OwnerPgForm({
       sharingOptions,
     });
     if (!check.valid) {
-      setErrors(check.errors);
+      preErrors.push(...check.errors);
+    }
+
+    if (preErrors.length > 0) {
+      showErrors(preErrors);
       return;
     }
 
@@ -206,8 +227,8 @@ export function OwnerPgForm({
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             propertyType,
-            title,
-            description,
+            title: title.trim(),
+            description: description.trim(),
             securityDeposit: Number(securityDeposit),
             curfewTime,
             foodIncluded,
@@ -219,28 +240,32 @@ export function OwnerPgForm({
             sharingOptions,
           }),
         });
-        const data = await res.json();
+        const data = await res.json().catch(() => ({}));
         if (!res.ok) {
-          setErrors(data.errors || [data.error || "Failed to update listing"]);
+          showErrors(data.errors || [data.error || "Failed to update listing"]);
           return;
         }
         onSaved(data.pg);
       } else {
+        const rulesList = rulesText
+          .split("\n")
+          .map((r) => r.trim())
+          .filter(Boolean);
         const payload = {
           propertyType,
           pgOnlyConfirmed,
-          title,
-          description,
+          title: title.trim(),
+          description: description.trim(),
           gender,
           city: activeCity,
-          locality,
-          address,
-          pincode,
+          locality: locality.trim(),
+          address: address.trim(),
+          pincode: pincode.trim(),
           latitude: Number(latitude),
           longitude: Number(longitude),
-          nearestCollegeOrOffice,
-          distanceToLandmarkKm: Number(distanceToLandmarkKm),
-          securityDeposit: Number(securityDeposit),
+          nearestCollegeOrOffice: nearestCollegeOrOffice.trim() || `${activeCity} City Center`,
+          distanceToLandmarkKm: Number(distanceToLandmarkKm) || 1,
+          securityDeposit: Number(securityDeposit) || 0,
           noticePeriodDays: 30,
           curfewTime,
           foodIncluded,
@@ -255,10 +280,7 @@ export function OwnerPgForm({
           cctv: true,
           housekeeping: true,
           photos: photos.length ? photos : [DEFAULT_PHOTO],
-          houseRules: rulesText
-            .split("\n")
-            .map((r) => r.trim())
-            .filter(Boolean),
+          houseRules: rulesList.length ? rulesList : ["Direct owner rental — verified ID required"],
           sharingOptions,
         };
 
@@ -267,20 +289,26 @@ export function OwnerPgForm({
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),
         });
-        const data = await res.json();
+        const data = await res.json().catch(() => ({}));
         if (!res.ok) {
-          setErrors(data.errors || [data.error || "Failed to submit property"]);
+          showErrors(data.errors || [data.error || `Failed to submit property (HTTP ${res.status})`]);
           return;
         }
         onSaved(data.pg);
       }
+    } catch (err) {
+      showErrors([err instanceof Error ? err.message : "Network error submitting property. Please try again."]);
     } finally {
       setSubmitting(false);
     }
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6 rounded-3xl border border-stone-200 bg-white p-5 shadow-sm sm:p-7">
+    <form
+      ref={formRef}
+      onSubmit={handleSubmit}
+      className="space-y-6 rounded-3xl border border-stone-200 bg-white p-5 shadow-sm sm:p-7"
+    >
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 pb-4">
         <div>
           <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-bold text-emerald-700">
@@ -761,6 +789,19 @@ export function OwnerPgForm({
           or property-for-sale ad. Listings go live after Admin verification.
         </span>
       </label>
+
+      {errors.length > 0 && (
+        <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-xs text-rose-800">
+          <p className="flex items-center gap-1.5 font-bold">
+            <AlertCircle className="h-4 w-4" /> Please fix the following before submitting:
+          </p>
+          <ul className="mt-1.5 list-disc space-y-1 pl-5">
+            {errors.map((err, i) => (
+              <li key={i}>{err}</li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       <button
         type="submit"

@@ -143,11 +143,11 @@ export default function OwnerDashboardPage() {
       {/* KPI Cards */}
       <div className="mb-6 grid grid-cols-2 gap-4 md:grid-cols-4">
         <div className="rounded-2xl border border-slate-200 bg-white p-4">
-          <p className="text-xs font-semibold text-slate-500">Your PGs</p>
+          <p className="text-xs font-semibold text-slate-500">Your Properties</p>
           <p className="mt-1 text-2xl font-extrabold text-slate-900">{listings.length}</p>
         </div>
         <div className="rounded-2xl border border-slate-200 bg-white p-4">
-          <p className="text-xs font-semibold text-slate-500">Vacant Beds</p>
+          <p className="text-xs font-semibold text-slate-500">Vacant Beds / Units</p>
           <p className="mt-1 text-2xl font-extrabold text-emerald-600">
             {listings.reduce((s, p) => s + p.totalAvailableBeds, 0)}
           </p>
@@ -165,8 +165,8 @@ export default function OwnerDashboardPage() {
       {/* Tabs */}
       <div className="mb-6 flex flex-wrap gap-2 border-b border-slate-200 pb-3">
         {[
-          { id: "LISTINGS", label: `My PGs & Beds (${listings.length})`, icon: BedDouble },
-          { id: "ADD", label: editingPg ? "Edit PG" : "Add New PG", icon: PlusCircle },
+          { id: "LISTINGS", label: `My Properties (${listings.length})`, icon: BedDouble },
+          { id: "ADD", label: editingPg ? "Edit Property" : "Add Property", icon: PlusCircle },
           { id: "VISITS", label: `Visit Requests (${visits.length})`, icon: CalendarCheck },
           { id: "LEADS", label: `Leads (${leads.length})`, icon: Users },
         ].map((t) => (
@@ -176,7 +176,7 @@ export default function OwnerDashboardPage() {
             onClick={() => setTab(t.id as typeof tab)}
             className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold transition ${
               tab === t.id
-                ? "bg-brand-500 text-white shadow-sm"
+                ? "bg-brand-600 text-white shadow-sm"
                 : "bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50"
             }`}
           >
@@ -209,21 +209,37 @@ export default function OwnerDashboardPage() {
             setTab("LISTINGS");
             showToast(
               editingPg
-                ? "PG listing updated!"
-                : "PG submitted! Pending Admin verification before going live."
+                ? "Property updated!"
+                : "Property submitted! Approve it in Admin Panel to go live on Search."
             );
           }}
         />
       ) : tab === "LISTINGS" ? (
         listings.length === 0 ? (
           <EmptyState
-            title="No PGs listed yet"
-            description="Submit your first Paying Guest listing in Meerut or Gurugram."
-            actionLabel="Add Your PG"
+            title="No properties listed yet"
+            description="Submit your first PG, Apartment, or Independent House anywhere in India."
+            actionLabel="Add Your First Property"
             onAction={() => setTab("ADD")}
           />
         ) : (
           <div className="space-y-4">
+            {listings.some((p) => p.status === "PENDING_VERIFICATION") && (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900">
+                <span>
+                  <strong>Pending Verification:</strong> Newly submitted listings stay hidden from
+                  public search until verified in the Admin Panel.
+                </span>
+                {user.role === "ADMIN" && (
+                  <Link
+                    href="/admin"
+                    className="rounded-lg bg-amber-800 px-3 py-1 font-bold text-white hover:bg-amber-900"
+                  >
+                    Approve in Admin Panel →
+                  </Link>
+                )}
+              </div>
+            )}
             {listings.map((pg) => (
               <div
                 key={pg.id}

@@ -18,7 +18,7 @@ export async function POST(req: Request) {
     const user = await getSessionUser();
     if (!user || !hasRole(user, ["OWNER", "ADMIN"])) {
       return NextResponse.json(
-        { error: "Login as a PG Owner to upload PG photos." },
+        { error: "Sign in as a Property Owner to upload property photos." },
         { status: 401 }
       );
     }
@@ -47,17 +47,22 @@ export async function POST(req: Request) {
     const cloudName = process.env.CLOUDINARY_CLOUD_NAME?.trim();
     const uploadPreset = process.env.CLOUDINARY_UPLOAD_PRESET?.trim();
     if (cloudName && uploadPreset) {
-      const cloudForm = new FormData();
-      cloudForm.append("file", file);
-      cloudForm.append("upload_preset", uploadPreset);
-      cloudForm.append("folder", "justnow-pgs");
-      const cloudRes = await fetch(
-        `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`,
-        { method: "POST", body: cloudForm }
-      );
-      if (cloudRes.ok) {
-        const data = (await cloudRes.json()) as { secure_url: string };
-        return NextResponse.json({ ok: true, url: data.secure_url, storage: "cloudinary" });
+      try {
+        const cloudForm = new FormData();
+        cloudForm.append("file", file);
+        cloudForm.append("upload_preset", uploadPreset);
+        cloudForm.append("folder", "justnow-pgs");
+        const cloudRes = await fetch(
+          `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`,
+          { method: "POST", body: cloudForm }
+        );
+        if (cloudRes.ok) {
+          const data = (await cloudRes.json()) as { secure_url: string };
+          return NextResponse.json({ ok: true, url: data.secure_url, storage: "cloudinary" });
+        }
+        console.warn("[JustNest Upload] Cloudinary returned HTTP", cloudRes.status);
+      } catch (cloudErr) {
+        console.warn("[JustNest Upload] Cloudinary unreachable, using fallback storage:", cloudErr);
       }
     }
 
@@ -71,12 +76,12 @@ export async function POST(req: Request) {
       return NextResponse.json({ ok: true, url: `/uploads/${filename}`, storage: "local" });
     } catch {
       // Option 3: Fallback to base64 data URI if filesystem is read-only (serverless without Cloudinary)
-      if (file.size <= 1_000_000) {
+      if (file.size <= 2_000_000) {
         const dataUri = `data:${file.type};base64,${buffer.toString("base64")}`;
         return NextResponse.json({ ok: true, url: dataUri, storage: "inline" });
       }
       return NextResponse.json(
-        { error: "Configure CLOUDINARY_CLOUD_NAME & CLOUDINARY_UPLOAD_PRESET for cloud uploads." },
+        { error: "Image exceeds 2 MB inline limit. Configure Cloudinary or upload a smaller image." },
         { status: 500 }
       );
     }
