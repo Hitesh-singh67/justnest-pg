@@ -37,7 +37,7 @@ export default function OwnerDashboardPage() {
   const [editingPg, setEditingPg] = useState<PgListingDTO | null>(null);
 
   const loadDashboard = useCallback(async () => {
-    if (!user || (user.role !== "OWNER" && user.role !== "ADMIN")) {
+    if (!user || user.role !== "OWNER") {
       setLoading(false);
       return;
     }
@@ -95,7 +95,7 @@ export default function OwnerDashboardPage() {
     }
   }
 
-  if (!user || (user.role !== "OWNER" && user.role !== "ADMIN")) {
+  if (!user || user.role !== "OWNER") {
     return (
       <div className="mx-auto max-w-xl px-4 py-16 text-center">
         <div className="rounded-3xl border border-[#e6dac9] bg-[#fffdf9] p-8 shadow-sm">
@@ -210,7 +210,7 @@ export default function OwnerDashboardPage() {
             showToast(
               editingPg
                 ? "Property updated!"
-                : "Property submitted! Approve it in Admin Panel to go live on Search."
+                : "Property submitted! It is on hold pending database verification."
             );
           }}
         />
@@ -227,17 +227,9 @@ export default function OwnerDashboardPage() {
             {listings.some((p) => p.status === "PENDING_VERIFICATION") && (
               <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900">
                 <span>
-                  <strong>Pending Verification:</strong> Newly submitted listings stay hidden from
-                  public search until verified in the Admin Panel.
+                  <strong>Pending Verification:</strong> Newly submitted listings stay on hold and
+                  remain hidden from public search until verified in our database.
                 </span>
-                {user.role === "ADMIN" && (
-                  <Link
-                    href="/admin"
-                    className="rounded-lg bg-amber-800 px-3 py-1 font-bold text-white hover:bg-amber-900"
-                  >
-                    Approve in Admin Panel →
-                  </Link>
-                )}
               </div>
             )}
             {listings.map((pg) => (
@@ -267,7 +259,7 @@ export default function OwnerDashboardPage() {
                     </p>
                     {pg.rejectionReason && (
                       <p className="mt-1 text-xs font-semibold text-rose-600">
-                        Admin note: {pg.rejectionReason}
+                        Verification note: {pg.rejectionReason}
                       </p>
                     )}
                   </div>

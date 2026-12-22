@@ -21,7 +21,7 @@ export function Footer() {
           </p>
           <p className="mt-4 inline-flex items-center gap-1.5 text-xs font-medium text-[#ead8c3]">
             <ShieldCheck className="h-4 w-4 text-[#f3c89b]" /> Every property goes live only after
-            Admin authenticity &amp; ownership verification.
+            ownership &amp; database verification.
           </p>
         </div>
 

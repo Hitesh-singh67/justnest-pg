@@ -73,8 +73,8 @@ export function HomeShowcaseClient({ listings }: { listings: PgListingDTO[] }) {
             No live properties in this category yet
           </p>
           <p className="mx-auto mt-1 max-w-md text-xs text-[#786557]">
-            Submit your PG, Apartment, or Independent House from the Owner Dashboard and approve it
-            in the Admin Panel to publish it here.
+            Submit your PG, Apartment, or Independent House from the Owner Dashboard — verified
+            listings appear here once approved.
           </p>
           <Link
             href="/owner"

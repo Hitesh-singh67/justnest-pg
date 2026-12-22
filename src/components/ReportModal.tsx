@@ -51,7 +51,7 @@ export function ReportModal({
         setError(data.error || "Could not submit report");
         return;
       }
-      showToast("Report submitted to JustNest Admin team.");
+      showToast("Report submitted for moderation review.");
       setDetails("");
       onClose();
     } catch {
@@ -111,7 +111,7 @@ export function ReportModal({
             disabled={loading}
             className="w-full rounded-xl bg-rose-600 py-2.5 text-sm font-bold text-white hover:bg-rose-700 disabled:opacity-50"
           >
-            {loading ? "Submitting..." : "Submit Report to Admin"}
+            {loading ? "Submitting..." : "Submit Report"}
           </button>
         </form>
       </div>

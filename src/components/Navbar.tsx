@@ -9,7 +9,6 @@ import {
   LogOut,
   Menu,
   Search,
-  ShieldCheck,
   Sparkles,
   User,
   X,
@@ -40,7 +39,6 @@ export function Navbar() {
     { href: "/compare", label: `Compare${compareIds.length ? ` (${compareIds.length})` : ""}`, icon: GitCompareArrows },
     { href: "/shortlist", label: `Shortlist${shortlistIds.length ? ` (${shortlistIds.length})` : ""}`, icon: Heart },
     { href: "/owner", label: "List Property" },
-    { href: "/admin", label: "Admin", icon: ShieldCheck },
   ];
 
   return (

@@ -58,7 +58,7 @@ export async function GET(req: Request) {
 export async function POST(req: Request) {
   try {
     const user = await getSessionUser();
-    if (!user || !hasRole(user, ["OWNER", "ADMIN"])) {
+    if (!user || !hasRole(user, ["OWNER"])) {
       return NextResponse.json(
         { error: "Login as a Property Owner to submit a listing." },
         { status: 401 }
@@ -94,7 +94,7 @@ export async function POST(req: Request) {
       {
         ok: true,
         pg: created,
-        message: "Property submitted! It will go live after Admin verification.",
+        message: "Property submitted! It is currently on hold pending database verification.",
       },
       { status: 201 }
     );

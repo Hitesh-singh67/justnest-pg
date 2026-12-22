@@ -8,7 +8,7 @@ export async function PATCH(
   context: { params: Promise<{ id: string }> }
 ) {
   const user = await getSessionUser();
-  if (!user || !hasRole(user, ["OWNER", "ADMIN"])) {
+  if (!user || !hasRole(user, ["OWNER"])) {
     return NextResponse.json({ error: "Owner authorization required" }, { status: 401 });
   }
 

@@ -12,7 +12,6 @@ import {
 import {
   hashOtpCode,
   hashPassword,
-  isConfiguredAdmin,
   maskPhoneNumber,
   normalizeIndianPhone,
   verifyPassword,
@@ -402,12 +401,8 @@ export async function getPgBySlugOrId(
       },
     });
     if (!row) return null;
-    // Non-LIVE listings are visible only to their owner or an admin
-    if (
-      row.status !== "LIVE" &&
-      viewer?.role !== "ADMIN" &&
-      viewer?.id !== row.ownerId
-    ) {
+    // Non-LIVE listings are visible only to their owner
+    if (row.status !== "LIVE" && viewer?.id !== row.ownerId) {
       return null;
     }
     return mapPrismaPgToDTO(row, viewer);
@@ -416,11 +411,7 @@ export async function getPgBySlugOrId(
   const store = getFallbackStore();
   const found = store.listings.find((p) => p.slug === slugOrId || p.id === slugOrId);
   if (!found) return null;
-  if (
-    found.status !== "LIVE" &&
-    viewer?.role !== "ADMIN" &&
-    viewer?.id !== found.ownerId
-  ) {
+  if (found.status !== "LIVE" && viewer?.id !== found.ownerId) {
     return null;
   }
   return sanitizePhoneForViewer(found, viewer);
@@ -499,12 +490,8 @@ export async function verifyOtpAndGetUser(params: {
   const cleanEmail = params.email?.trim().toLowerCase() || undefined;
   const cleanCity = params.city?.trim() || undefined;
   const cleanName = params.name?.trim() || undefined;
-  // New self-signups can only register as TENANT or OWNER unless listed in ADMIN_PHONES/ADMIN_EMAILS
-  const signupRole: UserRole = isConfiguredAdmin(phone, cleanEmail)
-    ? "ADMIN"
-    : params.role === "OWNER"
-    ? "OWNER"
-    : "TENANT";
+  // Self-signups register strictly as TENANT or OWNER
+  const signupRole: UserRole = params.role === "OWNER" ? "OWNER" : "TENANT";
 
   if (await isPostgresConnected()) {
     const latestOtp = await prisma.otpCode.findFirst({
@@ -756,11 +743,7 @@ export async function signupWithPassword(params: {
   const phoneHash = requirePhoneOtp ? hashOtpCode(cleanPhone, (params.phoneOtp || "").trim()) : "";
   const emailHash = hashOtpCode(cleanEmail, params.emailOtp.trim());
 
-  const signupRole: UserRole = isConfiguredAdmin(cleanPhone, cleanEmail)
-    ? "ADMIN"
-    : params.role === "OWNER"
-    ? "OWNER"
-    : "TENANT";
+  const signupRole: UserRole = params.role === "OWNER" ? "OWNER" : "TENANT";
   const passwordHash = hashPassword(params.password);
 
   if (await isPostgresConnected()) {
@@ -962,11 +945,7 @@ export async function upsertGoogleUser(params: {
   role?: UserRole;
 }): Promise<SessionUser> {
   const cleanEmail = params.email.trim().toLowerCase();
-  const signupRole: UserRole = isConfiguredAdmin(null, cleanEmail)
-    ? "ADMIN"
-    : params.role === "OWNER"
-    ? "OWNER"
-    : "TENANT";
+  const signupRole: UserRole = params.role === "OWNER" ? "OWNER" : "TENANT";
 
   if (await isPostgresConnected()) {
     let user = await prisma.user.findFirst({
@@ -1372,7 +1351,7 @@ export async function createListingReport(params: {
 
 export async function getOwnerDashboardData(owner: SessionUser) {
   if (await isPostgresConnected()) {
-    const whereClause = owner.role === "ADMIN" ? {} : { ownerId: owner.id };
+    const whereClause = { ownerId: owner.id };
     const [listings, visits, leads] = await Promise.all([
       prisma.pgListing.findMany({
         where: whereClause,
@@ -1385,7 +1364,7 @@ export async function getOwnerDashboardData(owner: SessionUser) {
         orderBy: { createdAt: "desc" },
       }),
       prisma.visitRequest.findMany({
-        where: owner.role === "ADMIN" ? {} : { pg: { ownerId: owner.id } },
+        where: { pg: { ownerId: owner.id } },
         include: { pg: true, tenant: true },
         orderBy: { createdAt: "desc" },
       }),
@@ -1431,7 +1410,7 @@ export async function getOwnerDashboardData(owner: SessionUser) {
   }
 
   const store = getFallbackStore();
-  const listings = store.listings.filter((p) => owner.role === "ADMIN" || p.ownerId === owner.id);
+  const listings = store.listings.filter((p) => p.ownerId === owner.id);
   const ownedIds = new Set(listings.map((l) => l.id));
   return {
     listings,
@@ -1486,7 +1465,7 @@ export async function createOwnerPgListing(
         housekeeping: input.housekeeping ?? true,
         photos: input.photos,
         houseRules: input.houseRules,
-        // Listings ALWAYS start in PENDING_VERIFICATION and go LIVE only after Admin approval
+        // Listings ALWAYS start in PENDING_VERIFICATION and stay on hold until verified in the database
         status: "PENDING_VERIFICATION",
         isFieldVerified: false,
         isSampleData: false,
@@ -1625,7 +1604,7 @@ export async function updateOwnerPgListing(
   if (await isPostgresConnected()) {
     const existing = await prisma.pgListing.findUnique({ where: { id: pgId } });
     if (!existing) return null;
-    if (existing.ownerId !== owner.id && owner.role !== "ADMIN") return null;
+    if (existing.ownerId !== owner.id) return null;
 
     if (patch.sharingOptions) {
       await prisma.sharingOption.deleteMany({ where: { pgId } });
@@ -1670,7 +1649,7 @@ export async function updateOwnerPgListing(
   const idx = store.listings.findIndex((p) => p.id === pgId);
   if (idx < 0) return null;
   const current = store.listings[idx];
-  if (current.ownerId !== owner.id && owner.role !== "ADMIN") return null;
+  if (current.ownerId !== owner.id) return null;
 
   const updatedSharing = patch.sharingOptions
     ? patch.sharingOptions.map((s, i) => ({
@@ -1717,7 +1696,7 @@ export async function updateVisitStatusByOwner(
       include: { pg: true },
     });
     if (!visit) return null;
-    if (visit.pg.ownerId !== owner.id && owner.role !== "ADMIN") return null;
+    if (visit.pg.ownerId !== owner.id) return null;
 
     const updated = await prisma.visitRequest.update({
       where: { id: visitId },
@@ -1750,160 +1729,6 @@ export async function updateVisitStatusByOwner(
   if (ownerNote !== undefined) visit.ownerNote = ownerNote;
   persistFallbackStore(store);
   return visit;
-}
-
-// ==================== ADMIN PANEL ====================
-
-export async function getAdminDashboardData(admin: SessionUser) {
-  if (await isPostgresConnected()) {
-    const [listings, reports] = await Promise.all([
-      prisma.pgListing.findMany({
-        include: {
-          owner: { select: { id: true, name: true, phone: true } },
-          sharingOptions: true,
-          nearbyPlaces: true,
-          reviews: { include: { tenant: { select: { name: true, occupation: true } } } },
-        },
-        orderBy: { createdAt: "desc" },
-      }),
-      prisma.listingReport.findMany({
-        include: { pg: true, reporter: true },
-        orderBy: { createdAt: "desc" },
-      }),
-    ]);
-
-    return {
-      listings: listings.map((l) => mapPrismaPgToDTO(l, admin)),
-      reports: reports.map((r) => ({
-        id: r.id,
-        pgId: r.pgId,
-        pgTitle: r.pg.title,
-        pgSlug: r.pg.slug,
-        pgCity: r.pg.city,
-        reporterId: r.reporterId,
-        reporterName: r.reporter.name,
-        reason: r.reason,
-        details: r.details,
-        status: r.status,
-        adminResolution: r.adminResolution,
-        createdAt: r.createdAt.toISOString(),
-      })),
-    };
-  }
-
-  const store = getFallbackStore();
-  return {
-    listings: store.listings,
-    reports: store.reports,
-  };
-}
-
-export async function verifyListingAsAdmin(params: {
-  pgId: string;
-  admin: SessionUser;
-  action: "APPROVE" | "REJECT" | "SUSPEND";
-  isFieldVerified?: boolean;
-  notes?: string;
-}): Promise<PgListingDTO | null> {
-  const newStatus: ListingStatus =
-    params.action === "APPROVE"
-      ? "LIVE"
-      : params.action === "REJECT"
-      ? "REJECTED"
-      : "SUSPENDED";
-
-  if (await isPostgresConnected()) {
-    const updated = await prisma.pgListing.update({
-      where: { id: params.pgId },
-      data: {
-        status: newStatus,
-        isFieldVerified: params.action === "APPROVE" ? Boolean(params.isFieldVerified ?? true) : false,
-        verificationNotes: params.action === "APPROVE" ? params.notes || "Verified PG-only & approved by Admin" : undefined,
-        rejectionReason: params.action !== "APPROVE" ? params.notes || "Rejected by Admin moderation" : null,
-        verifiedAt: params.action === "APPROVE" ? new Date() : null,
-        verifiedById: params.admin.id,
-      },
-      include: {
-        owner: { select: { id: true, name: true, phone: true } },
-        sharingOptions: true,
-        nearbyPlaces: true,
-        reviews: { include: { tenant: { select: { name: true, occupation: true } } } },
-      },
-    });
-    return mapPrismaPgToDTO(updated, params.admin);
-  }
-
-  const store = getFallbackStore();
-  const pg = store.listings.find((p) => p.id === params.pgId);
-  if (!pg) return null;
-  pg.status = newStatus;
-  pg.isFieldVerified = params.action === "APPROVE" ? Boolean(params.isFieldVerified ?? true) : false;
-  if (params.action === "APPROVE") {
-    pg.verificationNotes = params.notes || "Verified PG-only & approved by Admin";
-    pg.rejectionReason = null;
-    pg.verifiedAt = new Date().toISOString();
-  } else {
-    pg.rejectionReason = params.notes || "Rejected by Admin moderation";
-  }
-  persistFallbackStore(store);
-  return pg;
-}
-
-export async function resolveReportAsAdmin(params: {
-  reportId: string;
-  admin: SessionUser;
-  status: ReportStatus;
-  resolution: string;
-  suspendListing?: boolean;
-}): Promise<ListingReportDTO | null> {
-  if (await isPostgresConnected()) {
-    const updated = await prisma.listingReport.update({
-      where: { id: params.reportId },
-      data: {
-        status: params.status,
-        adminResolution: params.resolution,
-        resolvedById: params.admin.id,
-      },
-      include: { pg: true, reporter: true },
-    });
-
-    if (params.suspendListing) {
-      await prisma.pgListing.update({
-        where: { id: updated.pgId },
-        data: { status: "SUSPENDED", rejectionReason: `Suspended via report: ${params.resolution}` },
-      });
-    }
-
-    return {
-      id: updated.id,
-      pgId: updated.pgId,
-      pgTitle: updated.pg.title,
-      pgSlug: updated.pg.slug,
-      pgCity: updated.pg.city,
-      reporterId: updated.reporterId,
-      reporterName: updated.reporter.name,
-      reason: updated.reason,
-      details: updated.details,
-      status: updated.status,
-      adminResolution: updated.adminResolution,
-      createdAt: updated.createdAt.toISOString(),
-    };
-  }
-
-  const store = getFallbackStore();
-  const rep = store.reports.find((r) => r.id === params.reportId);
-  if (!rep) return null;
-  rep.status = params.status;
-  rep.adminResolution = params.resolution;
-  if (params.suspendListing) {
-    const pg = store.listings.find((p) => p.id === rep.pgId);
-    if (pg) {
-      pg.status = "SUSPENDED";
-      pg.rejectionReason = `Suspended via report: ${params.resolution}`;
-    }
-  }
-  persistFallbackStore(store);
-  return rep;
 }
 
 export function getEnvStatus() {

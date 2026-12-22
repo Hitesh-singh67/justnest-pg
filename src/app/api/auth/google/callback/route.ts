@@ -69,8 +69,7 @@ export async function GET(req: Request) {
     });
 
     const sessionToken = signSessionToken(user);
-    const dest =
-      user.role === "ADMIN" ? "/admin" : user.role === "OWNER" ? "/owner" : "/search";
+    const dest = user.role === "OWNER" ? "/owner" : "/search";
     const res = NextResponse.redirect(`${appUrl}${dest}`);
     res.cookies.set(getSessionCookieConfig(sessionToken));
     res.cookies.delete("justnest_oauth_state");

@@ -116,22 +116,6 @@ export function getClearCookieConfig() {
   };
 }
 
-export function isConfiguredAdmin(phone?: string | null, email?: string | null): boolean {
-  const adminPhones = (process.env.ADMIN_PHONES || "")
-    .split(",")
-    .map((p) => p.trim())
-    .filter(Boolean)
-    .map((p) => normalizeIndianPhone(p));
-  const adminEmails = (process.env.ADMIN_EMAILS || "")
-    .split(",")
-    .map((e) => e.trim().toLowerCase())
-    .filter(Boolean);
-
-  if (phone && adminPhones.includes(normalizeIndianPhone(phone))) return true;
-  if (email && adminEmails.includes(email.trim().toLowerCase())) return true;
-  return false;
-}
-
 export function getRequestOrigin(req: Request): string {
   const configured = process.env.NEXT_PUBLIC_APP_URL?.trim();
   const proto = req.headers.get("x-forwarded-proto");

@@ -4,7 +4,7 @@ import { getOwnerDashboardData } from "@/lib/db";
 
 export async function GET() {
   const user = await getSessionUser();
-  if (!user || !hasRole(user, ["OWNER", "ADMIN"])) {
+  if (!user || !hasRole(user, ["OWNER"])) {
     return NextResponse.json(
       { error: "Login as a PG Owner to access Owner Dashboard." },
       { status: 401 }

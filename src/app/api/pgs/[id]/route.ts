@@ -29,7 +29,7 @@ export async function PATCH(
 ) {
   try {
     const user = await getSessionUser();
-    if (!user || !hasRole(user, ["OWNER", "ADMIN"])) {
+    if (!user || !hasRole(user, ["OWNER"])) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 

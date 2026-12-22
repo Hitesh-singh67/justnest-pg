@@ -131,7 +131,7 @@ function CompareContent() {
             <ShieldCheck className="h-4 w-4" /> Field Verified
           </span>
         ) : (
-          "Admin Approved"
+          "Verified Listing"
         ),
     },
   ];

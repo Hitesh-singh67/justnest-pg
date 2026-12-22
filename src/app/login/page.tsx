@@ -17,7 +17,7 @@ function LoginContent() {
   const oauthError = sp.get("error");
 
   const destinationForRole = (role: string) =>
-    role === "ADMIN" ? "/admin" : role === "OWNER" ? "/owner" : "/search";
+    role === "OWNER" ? "/owner" : "/search";
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
@@ -107,9 +107,7 @@ function LoginContent() {
                   className="inline-flex items-center gap-2 rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-brand-700"
                 >
                   Continue to{" "}
-                  {user.role === "ADMIN"
-                    ? "Admin Panel"
-                    : user.role === "OWNER"
+                  {user.role === "OWNER"
                     ? "Owner Dashboard"
                     : "PG Search"}
                   <ArrowRight className="h-4 w-4" />

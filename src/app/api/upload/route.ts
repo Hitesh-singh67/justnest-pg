@@ -16,7 +16,7 @@ const MAX_BYTES = 4 * 1024 * 1024; // 4 MB
 export async function POST(req: Request) {
   try {
     const user = await getSessionUser();
-    if (!user || !hasRole(user, ["OWNER", "ADMIN"])) {
+    if (!user || !hasRole(user, ["OWNER"])) {
       return NextResponse.json(
         { error: "Sign in as a Property Owner to upload property photos." },
         { status: 401 }

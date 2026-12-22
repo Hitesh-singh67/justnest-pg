@@ -786,7 +786,7 @@ export function OwnerPgForm({
         <span>
           <strong>Residential Rental Declaration:</strong> I confirm this property is a real
           residential rental (PG, Apartment, or Independent House) and NOT a plot, commercial space,
-          or property-for-sale ad. Listings go live after Admin verification.
+          or property-for-sale ad. Listings remain on hold until verified via our database review.
         </span>
       </label>
 
@@ -812,7 +812,7 @@ export function OwnerPgForm({
           ? "Validating & Saving..."
           : isEditing
           ? "Save Property Updates"
-          : "Submit Property for Admin Verification"}
+          : "Submit Property for Verification"}
       </button>
     </form>
   );

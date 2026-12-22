@@ -375,7 +375,7 @@ export default async function HomePage() {
             <div>
               <h3 className="text-sm font-extrabold text-[#201814]">Verified Owners &amp; Title Checks</h3>
               <p className="mt-1 text-xs leading-relaxed text-[#786557]">
-                Every PG, apartment &amp; villa passes Admin verification before appearing live.
+                Every PG, apartment &amp; villa passes ownership &amp; database verification before appearing live.
               </p>
             </div>
           </div>
