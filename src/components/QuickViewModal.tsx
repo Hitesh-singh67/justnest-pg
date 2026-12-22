@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -45,7 +46,16 @@ export function QuickViewModal({
   const { shortlistIds, compareIds, toggleShortlist, toggleCompare } = useApp();
   const [idx, setIdx] = useState(0);
 
-  if (!open) return null;
+  useEffect(() => {
+    if (!open) return;
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") onClose();
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open, onClose]);
+
+  if (!open || typeof document === "undefined") return null;
 
   const photos = pg.photos?.length
     ? pg.photos
@@ -53,10 +63,10 @@ export function QuickViewModal({
   const isShortlisted = shortlistIds.includes(pg.id);
   const isCompared = compareIds.includes(pg.id);
 
-  return (
+  return createPortal(
     <div
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/65 p-4 backdrop-blur-md"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-md"
     >
       <div
         onClick={(e) => e.stopPropagation()}
@@ -226,6 +236,7 @@ export function QuickViewModal({
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
