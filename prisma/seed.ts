@@ -124,18 +124,6 @@ async function main() {
     }
   }
 
-  // Sample shortlist for demo tenant
-  await prisma.shortlist.upsert({
-    where: { userId_pgId: { userId: "user_tenant_1", pgId: "pg_mrt_1" } },
-    update: {},
-    create: { userId: "user_tenant_1", pgId: "pg_mrt_1" },
-  });
-  await prisma.shortlist.upsert({
-    where: { userId_pgId: { userId: "user_tenant_1", pgId: "pg_ggn_1" } },
-    update: {},
-    create: { userId: "user_tenant_1", pgId: "pg_ggn_1" },
-  });
-
   for (const v of SAMPLE_VISITS) {
     await prisma.visitRequest.upsert({
       where: { id: v.id },

@@ -67,11 +67,8 @@ function createInitialStore(): FallbackStore {
   return {
     users: structuredClone(SAMPLE_USERS),
     otps: [],
-    listings: structuredClone(SAMPLE_PG_LISTINGS),
-    shortlists: [
-      { userId: "user_tenant_1", pgId: "pg_mrt_1" },
-      { userId: "user_tenant_1", pgId: "pg_ggn_1" },
-    ],
+    listings: [],
+    shortlists: [],
     visits: structuredClone(SAMPLE_VISITS),
     leads: structuredClone(SAMPLE_LEADS),
     reports: structuredClone(SAMPLE_REPORTS),
@@ -94,17 +91,13 @@ function getFallbackStore(): FallbackStore {
       try {
         const raw = fs.readFileSync(LOCAL_DB_PATH, "utf8");
         const parsed = JSON.parse(raw) as FallbackStore;
-        // Merge any newly added sample properties that aren't in the saved file yet
-        parsed.listings = (parsed.listings || []).map((l) => ({
-          ...l,
-          propertyType: l.propertyType || "PG",
-        }));
-        const existingIds = new Set(parsed.listings.map((l) => l.id));
-        for (const samplePg of SAMPLE_PG_LISTINGS) {
-          if (!existingIds.has(samplePg.id)) {
-            parsed.listings.push(structuredClone(samplePg));
-          }
-        }
+        // Filter out legacy sample listings so only real owner listings remain
+        parsed.listings = (parsed.listings || [])
+          .filter((l) => !l.isSampleData)
+          .map((l) => ({
+            ...l,
+            propertyType: l.propertyType || "PG",
+          }));
         globalForPrisma.fallbackStore = parsed;
       } catch {
         globalForPrisma.fallbackStore = createInitialStore();
